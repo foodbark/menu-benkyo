@@ -1,0 +1,223 @@
+{
+ "basics:定食": "定食",
+ "basics:お品書き": false,
+ "basics:お通し": false,
+ "basics:券売機": "食券",
+ "basics:食べ放題": "食べ放題",
+ "cook:漬物": "漬物",
+ "cook:刺身": "刺身",
+ "cook:天ぷら": "天ぷら",
+ "cook:丼": "丼物",
+ "cook:鍋": "File:Nabe Kansai style.jpg",
+ "cook:串": "File:Cooking yakitori.jpg",
+ "cook:塩焼き": "塩焼き",
+ "cook:照り焼き": "照り焼き",
+ "cook:唐揚げ": "唐揚げ",
+ "cook:フライ": "フライ (料理)",
+ "cook:カツ": "カツレツ",
+ "cook:炊き込み": "炊き込みご飯",
+ "cook:盛り合わせ": false,
+ "肉": "食肉",
+ "牛": "牛肉",
+ "豚": "豚肉",
+ "鶏": "鶏肉",
+ "魚": "魚介類",
+ "卵": "鶏卵",
+ "ご飯": "飯",
+ "ライス": false,
+ "塩": "食塩",
+ "蟹": "カニ",
+ "貝": "貝",
+ "鴨": [
+  "鴨肉",
+  "カモ"
+ ],
+ "馬": "馬肉",
+ "ねぎ": "ネギ",
+ "玉ねぎ": "タマネギ",
+ "きのこ": "キノコ",
+ "なす": "ナス",
+ "芋": "芋",
+ "梅": "梅干し",
+ "レバー": [
+  "レバー (食材)",
+  "肝臓"
+ ],
+ "握り": "握り寿司",
+ "巻き": "巻き寿司",
+ "軍艦": "軍艦巻",
+ "まぐろ": "マグロ",
+ "中トロ": "トロ",
+ "大トロ": false,
+ "赤身": false,
+ "鮭": "サケ",
+ "鯛": "マダイ",
+ "ぶり": "ブリ",
+ "はまち": false,
+ "さば": "サバ",
+ "あじ": "マアジ",
+ "かつお": "カツオ",
+ "いわし": "イワシ",
+ "えんがわ": [
+  "縁側 (食材)",
+  "エンガワ"
+ ],
+ "いくら": "イクラ",
+ "うに": "ウニ",
+ "穴子": "アナゴ",
+ "うなぎ": "ウナギ",
+ "帆立": "ホタテガイ",
+ "甘海老": "ホッコクアカエビ",
+ "牡蠣": "カキ (貝)",
+ "玉子": "卵焼き",
+ "かっぱ巻き": [
+  "かっぱ巻き",
+  "巻き寿司"
+ ],
+ "鉄火巻き": [
+  "鉄火巻",
+  "鉄火巻き"
+ ],
+ "江戸前": "江戸前寿司",
+ "さび抜き": false,
+ "ガリ": [
+  "ガリ (寿司)",
+  "ガリ"
+ ],
+ "あら汁": [
+  "あら汁",
+  "潮汁"
+ ],
+ "醤油ラーメン": false,
+ "替え玉": false,
+ "全部のせ": false,
+ "そば": "蕎麦",
+ "きつね": [
+  "きつねうどん",
+  "きつね (麺類)"
+ ],
+ "たぬき": [
+  "たぬき (麺類)",
+  "たぬきそば"
+ ],
+ "天ざる": false,
+ "カレーうどん": [
+  "カレーうどん",
+  "カレー南蛮"
+ ],
+ "十割そば": false,
+ "二八そば": false,
+ "立ち食い": [
+  "立ち食いそば・うどん店",
+  "立ち食いそば"
+ ],
+ "もも": false,
+ "皮": false,
+ "砂肝": [
+  "砂肝",
+  "砂嚢"
+ ],
+ "タレ": false,
+ "もつ煮": [
+  "もつ煮込み",
+  "もつ煮"
+ ],
+ "ロース": false,
+ "ヒレ": false,
+ "ホルモン": "ホルモン焼き",
+ "焼き魚": "焼き魚",
+ "信州": false,
+ "信州そば": [
+  "信州そば",
+  "蕎麦"
+ ],
+ "岩魚": "イワナ",
+ "りんご": "リンゴ",
+ "栗": "クリ",
+ "ぶどう": "ブドウ",
+ "杏": "アンズ",
+ "地酒": false,
+ "イナゴ": [
+  "イナゴの佃煮",
+  "イナゴ"
+ ],
+ "温泉まんじゅう": [
+  "温泉饅頭",
+  "温泉まんじゅう"
+ ],
+ "きのこ汁": false,
+ "松茸": "マツタケ",
+ "りんごジュース": [
+  "リンゴジュース",
+  "りんごジュース"
+ ],
+ "すんき漬け": [
+  "すんき",
+  "すんき漬け"
+ ],
+ "お冷": false,
+ "お茶": "茶",
+ "ホット": false,
+ "アイス": false,
+ "ソフトドリンク": false,
+ "ノンアルコール": false,
+ "瓶ビール": false,
+ "一合": false,
+ "サワー": [
+  "サワー (酒)",
+  "チューハイ"
+ ],
+ "レモンサワー": [
+  "レモンサワー",
+  "チューハイ"
+ ],
+ "お湯割り": false,
+ "ロック": false,
+ "グラス": false,
+ "甘味": false,
+ "モーニング": "モーニングサービス",
+ "ingr:さつまいも": "File:Ipomoea batatasL ja01.jpg",
+ "ingr:生姜": "File:Fresh Ginger.JPG",
+ "ingr:にんにく": "File:Opened garlic bulb with garlic clove.jpg",
+ "sushi:サーモン": "File:Salmon Nigiri Sushi with chopsticks, 2008.jpg",
+ "noodle:豚骨": "File:Tonkotsu ramen in Tokyo.jpg",
+ "noodle:油そば": "File:Abura soba 01.jpg",
+ "noodle:天ぷらそば": "File:Tempura soba (soba-noedels met gefrituurde garnalen) bij het restaurantje Kuretake in Miyoshi, -zaterdag 15 januari 2011 13：39.jpg",
+ "noodle:月見": "File:Tsukimi udon by shibainu.jpg",
+ "noodle:肉うどん": "File:Niku Udon of Chikara.jpg",
+ "dish:手羽先": "File:Tebasaki karaage by kawanet in Kanayama, Nagoya.jpg",
+ "nagano:くるみ": "File:Walnuts - whole and open with halved kernel.jpg",
+ "drink:白ワイン": "File:White Wine Glas.jpg",
+ "drink:氷": "File:Ice cubes openphoto.jpg",
+ "sushi:回転寿司": "File:Kaitenzushi plates protected with a plastic cover due to covid-19.jpg",
+ "noodle:餃子": "File:Crestes japoneses del Restaurant Clover.jpg",
+ "noodle:もりそば": "File:Mori soba of Fuji-soba.jpg",
+ "dish:ねぎま": "File:Yakitori 001.jpg",
+ "dish:だし巻き玉子": "File:Dashimaki tamago by june29.jpg",
+ "nagano:信州サーモン": "File:信州サーモン.JPG",
+ "nagano:栗おこわ": "File:JapaneseRiceWithChestnut KuriOkowa.jpg",
+ "drink:生ビール": "File:NGO Kita Shonai-tei 20221125-06.jpg",
+ "sweet:あんこ": "File:Red bean paste anko.JPG",
+ "sweet:プリン": "File:Japanese Caramel Custard Pudding, Purin, Flan.jpg",
+ "sweet:抹茶ラテ": "File:Matcha tea latte with rosetta latte art.jpg",
+ "sweet:かき氷": "File:ブルーベリーヨーグルトのかき氷（日光茶屋）20230717-P1028540.jpg",
+ "ingr:こんにゃく": false,
+ "ingr:胡麻": false,
+ "noodle:チャーシュー": false,
+ "noodle:味玉": false,
+ "noodle:そば湯": false,
+ "dish:タン": false,
+ "nagano:信州牛": false,
+ "nagano:地ビール": false,
+ "drink:水割り": false,
+ "drink:冷酒": false,
+ "ingr:豆腐": [
+  "木綿豆腐",
+  "絹ごし豆腐",
+  "豆腐"
+ ],
+ "ingr:海老": [
+  "クルマエビ",
+  "エビ"
+ ]
+}

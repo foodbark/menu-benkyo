@@ -1,0 +1,65 @@
+# Menu Study (メニュー勉強)
+
+A phone-first web app for practising Japanese menu reading before a trip to Tokyo and Nagano.
+Static files, no build step, no server state. Progress is kept in each browser's localStorage.
+
+- `site/` is the whole app: `index.html` (markup and styles), `app.js` (logic), `words.js` (vocabulary).
+- `server/nginx-menu.conf` is the nginx site for jester.
+- `deploy.sh` rsyncs `site/` to jester.
+
+## Modes
+
+- **Flashcards**: 12 cards a round. Due cards come first, then new ones. "Again" brings a card back a few cards later.
+- **Quiz**: 10 questions, pick the meaning from four choices, with a list of misses at the end.
+- **Read the menu**: the deck laid out as a menu. Orderable items carry a typical price (the `PRICES` table at the
+  bottom of `words.js`); general words are listed below them without one. Tap a line to check the reading and meaning.
+- **Kana drill**: hiragana and katakana against the clock of your own patience; missed kana come up more often.
+
+A right answer moves a card up a box and it comes back after 0.4, 1, 3, 7, 14, then 30 days. A card counts as
+learned from box 3.
+
+## Try it locally
+
+```bash
+python3 -m http.server 8000 -d site      # then open http://localhost:8000
+```
+
+## Deploy to jester
+
+One-time, at jester's keyboard (sudo over ssh does not work there):
+
+```bash
+sudo mkdir -p /var/www/menu-benkyo && sudo chown foodbark /var/www/menu-benkyo
+# after copying server/nginx-menu.conf over (scp it to ~ first):
+sudo cp ~/nginx-menu.conf /etc/nginx/sites-available/menu
+sudo ln -sf /etc/nginx/sites-available/menu /etc/nginx/sites-enabled/menu
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+Then, from this checkout, whenever the app or the word list changes:
+
+```bash
+./deploy.sh
+```
+
+It is served at `http://menubenkyo.beckwithhaus` and `http://menubenkyo.bwh`, which are host entries on the router
+(GL-MT6000 admin → Network → DNS → Edit Hosts: `192.168.8.202 menubenkyo.beckwithhaus menubenkyo.bwh`). It also
+answers at `http://192.168.8.202:8090` with no DNS at all. A phone using Private DNS or a VPN skips the router's
+names; use the IP address there.
+
+On the phone, open the address and use "Add to Home Screen". The app only loads while the phone is on the home
+network: it is plain HTTP, so it cannot install an offline copy.
+
+## Pictures
+
+About 250 food words have a photo, shown with the answer. `tools/fetch-images.mjs` downloads them from Wikimedia
+Commons (mostly the lead image of the word's Japanese Wikipedia article) into `site/img/` and writes
+`site/images.js`. `tools/picture-titles.json` says which article or Commons file to use for a word, or `false` for
+no picture; edit it and rerun `node tools/fetch-images.mjs` to change one. The photos are under their authors'
+Creative Commons licences; `images.js` records each Commons file name, where the author and licence are listed.
+The script is deliberately slow because Wikimedia rate-limits anonymous requests.
+
+## Adding words
+
+Add a line to a deck in `site/words.js`: `[japanese, reading in kana, english, optional note]`. Leave the reading
+`''` for words that are already all kana. Romaji is generated from the reading.
