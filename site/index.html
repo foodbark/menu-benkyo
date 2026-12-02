@@ -228,8 +228,8 @@ body::before {
 :root.peek, :root.peek body { overscroll-behavior: none; }
 @keyframes flip-out { to { transform: perspective(1100px) rotateY(90deg); } }
 @keyframes flip-in { from { transform: perspective(1100px) rotateY(-90deg); } }
-.card.flip-out { animation: flip-out .24s ease-in forwards; }
-.card.flip-in { animation: flip-in .26s ease-out; }
+.card.flip-out { animation: flip-out .14s ease-in forwards; will-change: transform; }
+.card.flip-in { animation: flip-in .16s ease-out; will-change: transform; }
 @media (prefers-reduced-motion: reduce) { .card.flip-out, .card.flip-in { animation: none; } #app { transition: none; } }
 
 .themes { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; color: var(--mute); }
@@ -256,9 +256,9 @@ body::before {
 <body>
 <main id="app"></main>
 <noscript>This app needs JavaScript.</noscript>
-<script src="words.js?v=13"></script>
-<script src="images.js?v=13"></script>
-<script src="themes.js?v=13"></script>
-<script src="app.js?v=13"></script>
+<script src="words.js?v=14"></script>
+<script src="images.js?v=14"></script>
+<script src="themes.js?v=14"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

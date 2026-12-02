@@ -320,6 +320,7 @@ function cardsView(id) {
       }
       const it = queue[0];
       const cls = anim; anim = '';
+      if (!shown && IMAGES[it.id]) new Image().src = IMAGES[it.id].f; // fetch the answer photo early so the flip is not held up
       return `
         ${topbar('#/deck/' + d.id, d.name, `${done + 1}/${total}`)}
         ${meter(done, total)}
@@ -334,7 +335,7 @@ function cardsView(id) {
         </div>`;
     },
     on: {
-      // The card turns edge-on, the background shows through for a moment, then the answer side turns in.
+      // The card turns edge-on, the background shows through for an instant, then the answer side turns in.
       // Tapping the card again once the answer is showing means "missed it": the card comes back shortly.
       flip(el) {
         if (flipTimer) return;
@@ -343,7 +344,7 @@ function cardsView(id) {
         const still = !card || matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (still) { shown = true; draw(); return; }
         card.classList.add('flip-out');
-        flipTimer = setTimeout(() => { flipTimer = null; shown = true; anim = 'flip-in'; draw(); }, state.theme ? 620 : 240);
+        flipTimer = setTimeout(() => { flipTimer = null; shown = true; anim = 'flip-in'; draw(); }, 140);
       },
       hit() { grade(queue.shift(), true); done++; shown = false; anim = 'flip-in'; draw(); },
       miss() {
