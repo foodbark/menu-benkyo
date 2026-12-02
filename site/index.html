@@ -14,7 +14,7 @@
 :root {
   --bg: #f6f3ec; --card: #fffdf8; --ink: #1f2a2b; --mute: #6a7577; --line: #e2dccf;
   --teal: #0f7f83; --teal-ink: #ffffff; --teal-soft: #d9eeee;
-  --good: #2e8b57; --good-soft: #dff1e6; --bad: #c0483a; --bad-soft: #f8e1dd;
+  --good: #1259b8; --good-soft: #dcebfb; --good-ink: #ffffff; --bad: #a84300; --bad-soft: #ffe6d1;
   --jp: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic", Meiryo, sans-serif;
   --mincho: "Hiragino Mincho ProN", "Noto Serif JP", "Noto Serif CJK JP", "Yu Mincho", serif;
 }
@@ -22,7 +22,7 @@
   :root {
     --bg: #121819; --card: #1b2324; --ink: #e9eeee; --mute: #94a1a3; --line: #2c3839;
     --teal: #3fb8bc; --teal-ink: #06292a; --teal-soft: #173b3d;
-    --good: #5fc48c; --good-soft: #173526; --bad: #ef8577; --bad-soft: #40201c;
+    --good: #7dbcff; --good-soft: #12304f; --good-ink: #06203c; --bad: #ffa860; --bad-soft: #4a2a10;
   }
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -87,7 +87,18 @@ h1, h2, p { margin: 0; }
 .btn.good { background: var(--good-soft); border-color: var(--good); color: var(--good); }
 .btn.bad { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
 .btn:active { filter: brightness(.95); }
-.btn.dim { opacity: .45; }
+.btn.dim { opacity: .5; }
+/* Quiz feedback never relies on colour alone: the right answer is a solid block with a tick, a wrong pick is
+   dashed, crossed out and marked, and the colours are blue and orange, which colour-blind eyes can tell apart. */
+.btn.right { background: var(--good); border: 3px solid var(--good); color: var(--good-ink); font-weight: 700; opacity: 1; }
+.btn.wrong { background: var(--bad-soft); border: 3px dashed var(--bad); color: var(--bad); opacity: 1; }
+.btn.wrong s { text-decoration-thickness: 2px; }
+.btn.right, .btn.wrong, .verdict { text-shadow: none !important; }
+.mark { display: inline-block; font-size: 1.15em; margin-right: 4px; }
+.verdict { margin-top: 12px; padding: 12px 14px; border-radius: 12px; text-align: center; font-size: 17px; font-weight: 600; }
+.verdict.ok { background: var(--good); color: var(--good-ink); }
+.verdict.no { background: var(--bad-soft); color: var(--ink); border: 3px dashed var(--bad); }
+.verdict.no b { display: block; font-size: 19px; }
 .btn:disabled { cursor: default; }
 
 .card {
@@ -160,7 +171,7 @@ body::before {
 :root[data-theme] {
   color-scheme: light;
   --bg: #f6f3ec; --card: rgba(255, 253, 248, .86); --panel: rgba(255, 253, 248, .80); --ink: #1f2a2b; --mute: #4f5a5b; --line: #d6cfc0;
-  --teal-ink: #ffffff; --good: #2e8b57; --good-soft: #dff1e6; --bad: #c0483a; --bad-soft: #f8e1dd;
+  --teal-ink: #ffffff; --good: #1259b8; --good-soft: #dcebfb; --good-ink: #ffffff; --bad: #a84300; --bad-soft: #ffe6d1;
 }
 :root[data-theme] body { background: none; }
 :root[data-theme] :is(.hero, .bar, .deckhead, .foot, .result, .center, .menutools) {
@@ -171,8 +182,6 @@ body::before {
   text-shadow: 0 0 3px rgba(255, 253, 248, .95), 0 0 8px rgba(255, 253, 248, .8);
 }
 :root[data-theme] .btn.primary { background: color-mix(in srgb, var(--teal) 86%, transparent); }
-:root[data-theme] .btn.good { background: color-mix(in srgb, var(--good-soft) 82%, transparent); }
-:root[data-theme] .btn.bad { background: color-mix(in srgb, var(--bad-soft) 82%, transparent); }
 :root[data-theme] .seg { background: var(--panel); }
 :root[data-theme] .hero { margin: 16px 0 14px; padding: 16px 18px; }
 :root[data-theme] .bar { margin: 8px 0; padding: 0 14px; }
@@ -247,9 +256,9 @@ body::before {
 <body>
 <main id="app"></main>
 <noscript>This app needs JavaScript.</noscript>
-<script src="words.js?v=11"></script>
-<script src="images.js?v=11"></script>
-<script src="themes.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="words.js?v=12"></script>
+<script src="images.js?v=12"></script>
+<script src="themes.js?v=12"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>

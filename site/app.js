@@ -211,6 +211,9 @@ const topbar = (back, title, right = '') => `
     <span class="right">${right}</span>
     ${peekBtn()}
   </header>`;
+// Quiz options say right or wrong with a mark and a shape as well as a colour, for colour-blind readers.
+const optLabel = (html, cls) => cls === 'right' ? `<span><b class="mark">✓</b> ${html}</span>`
+  : cls === 'wrong' ? `<span><b class="mark">✗</b> <s>${html}</s></span>` : html;
 const meter = (n, total) => `<div class="meter"><i style="width:${total ? Math.round((n / total) * 100) : 0}%"></i></div>`;
 const PRICES = window.PRICES || {};
 
@@ -326,7 +329,7 @@ function cardsView(id) {
         </section>
         <div class="actions">
           ${shown
-            ? '<button class="btn bad" data-a="miss"><b>Again</b></button><button class="btn good" data-a="hit"><b>Got it</b></button>'
+            ? '<button class="btn bad" data-a="miss"><b>↻ Again</b></button><button class="btn good" data-a="hit"><b>✓ Got it</b></button>'
             : '<button class="btn primary" data-a="flip"><b>Show answer</b></button>'}
         </div>`;
     },
@@ -405,10 +408,13 @@ function quizView(id) {
             ${it.note ? `<div class="note" lang="ja">${esc(it.note)}</div>` : ''}
             ${speakBtn(it)}</div>` : ''}
         </section>
+        ${picked === null ? '' : opts[picked] === it.en
+          ? '<p class="verdict ok" role="status">✓ Correct</p>'
+          : `<p class="verdict no" role="status">✗ Not quite. The answer is <b>${esc(it.en)}</b></p>`}
         <div class="opts">
           ${opts.map((o, k) => {
-            const cls = picked === null ? '' : o === it.en ? 'good' : k === picked ? 'bad' : 'dim';
-            return `<button class="btn opt ${cls}" data-a="choose" data-k="${k}" ${picked !== null ? 'disabled' : ''}>${esc(o)}</button>`;
+            const cls = picked === null ? '' : o === it.en ? 'right' : k === picked ? 'wrong' : 'dim';
+            return `<button class="btn opt ${cls}" data-a="choose" data-k="${k}" ${picked !== null ? 'disabled' : ''}>${optLabel(esc(o), cls)}</button>`;
           }).join('')}
         </div>
         ${picked !== null ? '<div class="actions"><button class="btn primary" data-a="next"><b>Next</b></button></div>' : ''}`;
@@ -510,8 +516,8 @@ function kanaView() {
       <section class="card quiz"><div class="jp xl" lang="ja">${q.k}</div></section>
       <div class="opts grid">
         ${opts.map((o, k) => {
-          const cls = picked === null ? '' : o === q.r ? 'good' : k === picked ? 'bad' : 'dim';
-          return `<button class="btn opt ${cls}" data-a="choose" data-k="${k}">${o}</button>`;
+          const cls = picked === null ? '' : o === q.r ? 'right' : k === picked ? 'wrong' : 'dim';
+          return `<button class="btn opt ${cls}" data-a="choose" data-k="${k}">${optLabel(o, cls)}</button>`;
         }).join('')}
       </div>
       <p class="counts center">Best streak this session: ${best}</p>`,
