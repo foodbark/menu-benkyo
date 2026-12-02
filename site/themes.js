@@ -17,6 +17,7 @@ window.THEME_PACKS = [
    "ingr": "ingr.jpg",
    "kana": "kana.jpg",
    "nagano": "nagano.jpg",
+   "noodle": "noodle.jpg",
    "sushi": "sushi.jpg",
    "sweet": "sweet.jpg",
    "talk": "talk.jpg"
