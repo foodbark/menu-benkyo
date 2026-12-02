@@ -343,6 +343,7 @@ function cardsView(id) {
         const card = app.querySelector('.card');
         const still = !card || matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (still) { shown = true; draw(); return; }
+        card.classList.remove('flip-in'); // left over from this card's arrival; it would override the turn-away
         card.classList.add('flip-out');
         flipTimer = setTimeout(() => { flipTimer = null; shown = true; anim = 'flip-in'; draw(); }, state.theme ? 420 : 230);
       },
