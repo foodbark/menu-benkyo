@@ -325,18 +325,20 @@ function cardsView(id) {
         ${meter(done, total)}
         <section class="card ${shown ? 'shown' : ''} ${cls}" data-a="flip">
           <div class="jp ${sizeClass(it.jp)}" lang="ja">${esc(it.jp)}</div>
-          ${shown ? `<div class="answer">${answerHTML(it)}${speakBtn(it)}</div>` : '<div class="hint">Tap to show the answer</div>'}
+          ${shown ? `<div class="answer">${answerHTML(it)}${speakBtn(it)}</div><div class="hint">↻ Missed it? Tap the card to see it again</div>` : '<div class="hint">Tap to show the answer</div>'}
         </section>
         <div class="actions">
           ${shown
-            ? '<button class="btn bad" data-a="miss"><b>↻ Again</b></button><button class="btn good" data-a="hit"><b>✓ Got it</b></button>'
+            ? '<button class="btn good" data-a="hit"><b>✓ Got it</b></button>'
             : '<button class="btn primary" data-a="flip"><b>Show answer</b></button>'}
         </div>`;
     },
     on: {
       // The card turns edge-on, the background shows through for a moment, then the answer side turns in.
-      flip() {
-        if (shown || flipTimer) return;
+      // Tapping the card again once the answer is showing means "missed it": the card comes back shortly.
+      flip(el) {
+        if (flipTimer) return;
+        if (shown) { if (el.classList.contains('card')) view.on.miss(); return; }
         const card = app.querySelector('.card');
         const still = !card || matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (still) { shown = true; draw(); return; }
