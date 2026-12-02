@@ -344,7 +344,7 @@ function cardsView(id) {
         const still = !card || matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (still) { shown = true; draw(); return; }
         card.classList.add('flip-out');
-        flipTimer = setTimeout(() => { flipTimer = null; shown = true; anim = 'flip-in'; draw(); }, 140);
+        flipTimer = setTimeout(() => { flipTimer = null; shown = true; anim = 'flip-in'; draw(); }, state.theme ? 420 : 230);
       },
       hit() { grade(queue.shift(), true); done++; shown = false; anim = 'flip-in'; draw(); },
       miss() {
