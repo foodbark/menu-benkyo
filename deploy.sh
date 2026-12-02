@@ -6,5 +6,6 @@ cd "$(dirname "$0")"
 HOST="${DEPLOY_HOST:-foodbark@192.168.8.202}"
 DEST=/var/www/menu-benkyo
 
+node tools/build-themes.mjs
 rsync -rlv --delete site/ "$HOST:$DEST/"
 echo "deployed to http://menubenkyo.beckwithhaus (also http://menubenkyo.bwh and http://192.168.8.202:8090)"

@@ -1,0 +1,7 @@
+{
+ "order": 0.2,
+ "name": "Waifu",
+ "accent": "#0f7f83",
+ "soft": "#d9eeee",
+ "fallback": "linear-gradient(160deg, #f3e6cf, #d9b98a)"
+}

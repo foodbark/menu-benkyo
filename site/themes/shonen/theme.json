@@ -1,0 +1,8 @@
+{
+ "order": 3,
+ "name": "Shōnen",
+ "accent": "#e63900",
+ "soft": "#ffe3d6",
+ "fallback": "repeating-conic-gradient(from 0deg at 50% 42%, #ff7a00 0 4deg, #ffd000 4deg 9deg)",
+ "hidden": true
+}

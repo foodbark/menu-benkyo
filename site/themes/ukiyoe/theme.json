@@ -1,0 +1,7 @@
+{
+ "order": 1,
+ "name": "Ukiyo-e",
+ "accent": "#1d4a7a",
+ "soft": "#d6e3f1",
+ "fallback": "linear-gradient(160deg, #e9dcc0, #b9cfe0)"
+}

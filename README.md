@@ -59,6 +59,27 @@ no picture; edit it and rerun `node tools/fetch-images.mjs` to change one. The p
 Creative Commons licences; `images.js` records each Commons file name, where the author and licence are listed.
 The script is deliberately slow because Wikimedia rate-limits anonymous requests.
 
+## Themes
+
+The "Theme" row at the bottom of the home screen switches themes. A theme is a folder in `site/themes/`
+with a `theme.json` (name, accent colours, a fallback CSS background) and one picture per section, named:
+
+`home` `all` `basics` `cook` `ingr` `sushi` `noodle` `dish` `nagano` `drink` `sweet` `talk` `kana`
+
+with any of `.jpg .png .webp .gif .svg`. A section without its own picture uses `home`; a theme with no pictures
+shows its fallback. To add or fill a theme, drop pictures into its folder (or make a new folder) and run
+`node tools/build-themes.mjs`, which rewrites `site/themes.js`; `deploy.sh` runs it for you. Pictures around
+1000 px wide and under 500 KB keep the app quick.
+
+`ukiyoe` holds public-domain prints matched to each section (credits in its folder). `hazubando` and `waifu` are
+our own generated pictures; their full-size originals live in `theme-originals/`, which git ignores. `citypop`,
+`shonen`, `shojo` and `kaiju` are switched off with `"hidden": true` in their `theme.json`; remove that line to
+bring one back. Sakura and Matsuri are drawn in CSS, and "My picture…" stores one image of your choosing in that
+browser only.
+
+With a theme on, cards are slightly see-through, flashcards flip to show the picture for a moment, and the eye
+button hides the app while held (or tap it, then tap anywhere to come back).
+
 ## Adding words
 
 Add a line to a deck in `site/words.js`: `[japanese, reading in kana, english, optional note]`. Leave the reading

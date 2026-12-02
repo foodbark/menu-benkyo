@@ -151,6 +151,84 @@ h1, h2, p { margin: 0; }
 }
 #toast.on { opacity: 1; transform: translate(-50%, 0); }
 
+/* ---- Backgrounds. data-theme on <html> picks one; without it the app is plain. ---- */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; background-color: var(--bg);
+  background-image: var(--bgimg, none); background-size: var(--bgsize, cover);
+  background-repeat: var(--bgrepeat, no-repeat); background-position: var(--bgpos, center);
+}
+:root[data-theme] {
+  color-scheme: light;
+  --bg: #f6f3ec; --card: rgba(255, 253, 248, .86); --panel: rgba(255, 253, 248, .80); --ink: #1f2a2b; --mute: #4f5a5b; --line: #d6cfc0;
+  --teal-ink: #ffffff; --good: #2e8b57; --good-soft: #dff1e6; --bad: #c0483a; --bad-soft: #f8e1dd;
+}
+:root[data-theme] body { background: none; }
+:root[data-theme] :is(.hero, .bar, .deckhead, .foot, .result, .center, .menutools) {
+  background: var(--panel); border-radius: 14px;
+}
+/* See-through cards: the picture stays visible, so text gets a pale halo to stay readable over busy art. */
+:root[data-theme] :is(.hero, .bar, .deckhead, .foot, .result, .center, .deck, .card, .btn:not(.primary), .paper, .themes, .missed li) {
+  text-shadow: 0 0 3px rgba(255, 253, 248, .95), 0 0 8px rgba(255, 253, 248, .8);
+}
+:root[data-theme] .btn.primary { background: color-mix(in srgb, var(--teal) 86%, transparent); }
+:root[data-theme] .btn.good { background: color-mix(in srgb, var(--good-soft) 82%, transparent); }
+:root[data-theme] .btn.bad { background: color-mix(in srgb, var(--bad-soft) 82%, transparent); }
+:root[data-theme] .seg { background: var(--panel); }
+:root[data-theme] .hero { margin: 16px 0 14px; padding: 16px 18px; }
+:root[data-theme] .bar { margin: 8px 0; padding: 0 14px; }
+:root[data-theme] .deckhead { padding: 18px; margin-bottom: 12px; }
+:root[data-theme] .foot { padding: 6px 14px; }
+:root[data-theme] .result { padding: 22px 16px 16px; margin-top: 12px; }
+:root[data-theme] .center { padding: 8px; }
+:root[data-theme] .menutools { width: fit-content; margin: 0 0 8px auto; padding: 0 10px; }
+:root[data-theme] .meter { background: rgba(255, 255, 255, .75); box-shadow: 0 0 0 1px var(--line); }
+:root[data-theme] .hint { color: var(--mute); }
+
+:root[data-theme="custom"] { --teal: #0f7f83; --teal-soft: #d9eeee; }
+:root[data-theme="sakura"] {
+  --bgimg: url(bg/sakura.svg), linear-gradient(160deg, #ffd3e4, #ff9fc3 60%, #ffb9a8);
+  --bgsize: 220px 220px, cover; --bgrepeat: repeat, no-repeat;
+  --teal: #cf2f72; --teal-soft: #ffdcea; --line: #f3bfd3;
+}
+:root[data-theme="matsuri"] {
+  --bgimg: repeating-conic-gradient(from 0deg at 50% 32%, #ff2e7e 0 12deg, #ffd400 12deg 24deg);
+  --teal: #00a3ad; --teal-soft: #c9f4f6; --ink: #111111; --mute: #333333; --line: #111111;
+  --card: #ffffff; --panel: #ffffff;
+}
+:root[data-theme="matsuri"] :is(.deck, .btn, .card, .paper, .hero, .bar, .deckhead, .foot, .result, .seg, .center, .menutools) {
+  border: 3px solid #111; box-shadow: 5px 5px 0 #111; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+:root[data-theme="matsuri"] .glyph { background: #111; color: #ffd400; border-radius: 50%; }
+:root[data-theme="matsuri"] .hero .title { color: #ff2e7e; -webkit-text-stroke: 1.5px #111; font-size: 38px; }
+:root[data-theme="matsuri"] .btn.primary { background: #ff2e7e; border-color: #111; color: #fff; }
+:root[data-theme="matsuri"] .btn:active, :root[data-theme="matsuri"] .deck:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 #111; }
+:root[data-theme="matsuri"] .actions, :root[data-theme="matsuri"] .opts, :root[data-theme="matsuri"] .decks, :root[data-theme="matsuri"] .modes { gap: 14px; }
+:root[data-theme="matsuri"] .paper li { border-bottom-color: #bbb; }
+:root[data-theme="matsuri"] .dots { border-bottom-color: #bbb; }
+
+/* Peek button and flashcard flip */
+.peekbtn {
+  flex: none; width: 40px; height: 40px; margin-left: 6px; display: grid; place-items: center; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--card); color: var(--teal);
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.hero { position: relative; }
+.hero .peekbtn { position: absolute; top: 14px; right: 14px; }
+#app { transition: opacity .18s; }
+:root.peek #app { opacity: 0; pointer-events: none; }
+:root.peek, :root.peek body { overscroll-behavior: none; }
+@keyframes flip-out { to { transform: perspective(1100px) rotateY(90deg); } }
+@keyframes flip-in { from { transform: perspective(1100px) rotateY(-90deg); } }
+.card.flip-out { animation: flip-out .24s ease-in forwards; }
+.card.flip-in { animation: flip-in .26s ease-out; }
+@media (prefers-reduced-motion: reduce) { .card.flip-out, .card.flip-in { animation: none; } #app { transition: none; } }
+
+.themes { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; color: var(--mute); }
+:root[data-theme] .themes { background: var(--panel); border-radius: 14px; padding: 10px 14px; }
+:root[data-theme="matsuri"] .themes { border: 3px solid #111; box-shadow: 5px 5px 0 #111; }
+.themes button { min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--line); background: var(--card); font-size: 14px; }
+.themes button.on { background: var(--teal); border-color: var(--teal); color: var(--teal-ink); }
+
 /* Wider screens: decks spread into a grid; study screens stay a readable column. */
 @media (min-width: 760px) {
   #app { max-width: 1000px; padding-left: 32px; padding-right: 32px; }
@@ -169,8 +247,9 @@ h1, h2, p { margin: 0; }
 <body>
 <main id="app"></main>
 <noscript>This app needs JavaScript.</noscript>
-<script src="words.js?v=6"></script>
-<script src="images.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="words.js?v=11"></script>
+<script src="images.js?v=11"></script>
+<script src="themes.js?v=11"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

@@ -57,6 +57,51 @@ let state = { p: {}, romaji: true };
 try { Object.assign(state, JSON.parse(localStorage.getItem(STORE)) || {}); } catch (e) { /* private mode etc. */ }
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* ignore */ } };
 
+// Background themes. A pack (site/themes/<id>/, listed in themes.js) has a picture per section; sakura and
+// matsuri are drawn in CSS; "custom" is a picture the user picked, kept only in this browser.
+const PACKS = window.THEME_PACKS || [];
+const THEMES = [['', 'Plain'], ...PACKS.map(p => [p.id, p.name]), ['sakura', 'Sakura'], ['matsuri', 'Matsuri'], ['custom', 'My picture…']];
+const BG_STORE = 'menuStudy.bg';
+function applyTheme() {
+  const root = document.documentElement;
+  if (state.theme && !THEMES.some(([k]) => k === state.theme)) state.theme = '';
+  if (state.theme) root.dataset.theme = state.theme; else delete root.dataset.theme;
+  const set = { '--bgimg': '', '--teal': '', '--teal-soft': '' };
+  const pack = PACKS.find(p => p.id === state.theme);
+  if (pack) {
+    const [, name, arg] = location.hash.split('/');
+    const section = name === 'kana' ? 'kana' : !name ? 'home' : arg;
+    const file = pack.files[section] || pack.files.home;
+    set['--bgimg'] = [file && `url("themes/${pack.id}/${file}")`, pack.fallback].filter(Boolean).join(', ');
+    set['--teal'] = pack.accent;
+    set['--teal-soft'] = pack.soft;
+  } else if (state.theme === 'custom') {
+    let data = null;
+    try { data = localStorage.getItem(BG_STORE); } catch (e) { /* ignore */ }
+    if (data) set['--bgimg'] = `url(${data})`;
+  }
+  for (const [k, v] of Object.entries(set)) { if (v) root.style.setProperty(k, v); else root.style.removeProperty(k); }
+}
+// Shrink a chosen photo so it fits in localStorage, then use it as the background.
+function pickBackground(file) {
+  const url = URL.createObjectURL(file);
+  const im = new Image();
+  im.onload = () => {
+    const k = Math.min(1, 1600 / Math.max(im.width, im.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    try {
+      localStorage.setItem(BG_STORE, c.toDataURL('image/jpeg', 0.82));
+      state.theme = 'custom'; save(); applyTheme(); draw();
+    } catch (e) { toast('That picture is too large to store in this browser. Try a smaller one.'); }
+  };
+  im.onerror = () => { URL.revokeObjectURL(url); toast('Could not read that file as a picture.'); };
+  im.src = url;
+}
+applyTheme();
+
 // Spaced repetition: a right answer moves a card up a box and pushes it out by that box's interval.
 const DAY = 864e5;
 const INTERVAL = [0, 0.4, 1, 3, 7, 14, 30]; // days, by box
@@ -155,11 +200,16 @@ function answerHTML(it) {
     <div class="en">${esc(it.en)}</div>
     ${it.note ? `<div class="note" lang="ja">${esc(it.note)}</div>` : ''}`;
 }
+// Shown only with a background theme: hold it (or tap it, then tap anywhere) to hide the app and see the picture.
+const peekBtn = () => state.theme
+  ? '<button class="peekbtn" aria-label="Show the background picture" title="Hold to see the picture"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>'
+  : '';
 const topbar = (back, title, right = '') => `
   <header class="bar">
     <a class="back" href="${back}" aria-label="Back">‹</a>
     <h1>${esc(title)}</h1>
     <span class="right">${right}</span>
+    ${peekBtn()}
   </header>`;
 const meter = (n, total) => `<div class="meter"><i style="width:${total ? Math.round((n / total) * 100) : 0}%"></i></div>`;
 const PRICES = window.PRICES || {};
@@ -184,6 +234,7 @@ function homeView() {
   return {
     render: () => `
       <header class="hero">
+        ${peekBtn()}
         <div class="title" lang="ja">メニュー勉強</div>
         <p>Menu study for Tokyo and Nagano</p>
       </header>
@@ -198,13 +249,25 @@ function homeView() {
       <footer class="foot">
         <label class="switch"><input type="checkbox" data-c="romaji" ${state.romaji ? 'checked' : ''}> Show romaji in answers</label>
         <button class="link" data-a="reset">Reset progress</button>
-      </footer>`,
+      </footer>
+      <div class="themes">
+        <span>Theme</span>
+        <input type="file" id="bgfile" data-c="bgfile" accept="image/*" hidden>
+        ${THEMES.map(([k, label]) => `<button data-a="theme" data-k="${k}" class="${(state.theme || '') === k ? 'on' : ''}">${label}</button>`).join('')}
+      </div>`,
     on: {
+      theme(el) {
+        if (el.dataset.k === 'custom') { document.getElementById('bgfile').click(); return; }
+        state.theme = el.dataset.k; save(); applyTheme(); draw();
+      },
       reset() {
         if (confirm('Erase all study progress on this device?')) { state.p = {}; save(); draw(); }
       },
     },
-    change: { romaji(el) { state.romaji = el.checked; save(); } },
+    change: {
+      romaji(el) { state.romaji = el.checked; save(); },
+      bgfile(el) { if (el.files[0]) pickBackground(el.files[0]); el.value = ''; },
+    },
   };
 }
 
@@ -236,6 +299,7 @@ function cardsView(id) {
   const d = getDeck(id);
   if (!d) return homeView();
   let queue, total, done, shown, misses;
+  let anim = '', flipTimer = null; // anim: class for the next drawn card; flipTimer: set while a card is turning away
   const start = () => { queue = pick(d, 12); total = queue.length; done = 0; shown = false; misses = 0; };
   start();
   return {
@@ -252,10 +316,11 @@ function cardsView(id) {
           </section>`;
       }
       const it = queue[0];
+      const cls = anim; anim = '';
       return `
         ${topbar('#/deck/' + d.id, d.name, `${done + 1}/${total}`)}
         ${meter(done, total)}
-        <section class="card ${shown ? 'shown' : ''}" data-a="flip">
+        <section class="card ${shown ? 'shown' : ''} ${cls}" data-a="flip">
           <div class="jp ${sizeClass(it.jp)}" lang="ja">${esc(it.jp)}</div>
           ${shown ? `<div class="answer">${answerHTML(it)}${speakBtn(it)}</div>` : '<div class="hint">Tap to show the answer</div>'}
         </section>
@@ -266,19 +331,29 @@ function cardsView(id) {
         </div>`;
     },
     on: {
-      flip() { if (!shown) { shown = true; draw(); } },
-      hit() { grade(queue.shift(), true); done++; shown = false; draw(); },
+      // The card turns edge-on, the background shows through for a moment, then the answer side turns in.
+      flip() {
+        if (shown || flipTimer) return;
+        const card = app.querySelector('.card');
+        const still = !card || matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (still) { shown = true; draw(); return; }
+        card.classList.add('flip-out');
+        flipTimer = setTimeout(() => { flipTimer = null; shown = true; anim = 'flip-in'; draw(); }, state.theme ? 620 : 240);
+      },
+      hit() { grade(queue.shift(), true); done++; shown = false; anim = 'flip-in'; draw(); },
       miss() {
         const it = queue.shift();
         grade(it, false);
         misses++;
         queue.splice(Math.min(3, queue.length), 0, it); // comes back a few cards later
         shown = false;
+        anim = 'flip-in';
         draw();
       },
       'again-round'() { start(); draw(); },
       speak(el) { speak(el.dataset.t); },
     },
+    leave() { clearTimeout(flipTimer); },
   };
 }
 
@@ -478,6 +553,7 @@ function route() {
     : name === 'menu' ? menuView(arg)
     : name === 'kana' ? kanaView()
     : homeView();
+  applyTheme();
   draw();
   window.scrollTo(0, 0);
 }
@@ -491,5 +567,18 @@ app.addEventListener('change', e => {
   const el = e.target.closest('[data-c]');
   if (el && view.change && view.change[el.dataset.c]) view.change[el.dataset.c](el);
 });
-window.addEventListener('hashchange', route);
+// Peek: holding the eye button hides the app until release; a quick tap keeps it hidden until the next tap.
+let peekAt = 0;
+const peeking = () => document.documentElement.classList.contains('peek');
+const endPeek = () => document.documentElement.classList.remove('peek');
+document.addEventListener('pointerdown', e => {
+  if (peeking()) { endPeek(); return; }
+  if (e.target.closest && e.target.closest('.peekbtn')) { peekAt = Date.now(); document.documentElement.classList.add('peek'); }
+}, true);
+for (const ev of ['pointerup', 'pointercancel']) {
+  window.addEventListener(ev, () => { if (peeking() && Date.now() - peekAt > 350) endPeek(); });
+}
+document.addEventListener('contextmenu', e => { if (peeking() || (e.target.closest && e.target.closest('.peekbtn'))) e.preventDefault(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') endPeek(); });
+window.addEventListener('hashchange', () => { endPeek(); route(); });
 route();

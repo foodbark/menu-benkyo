@@ -1,0 +1,8 @@
+{
+ "order": 2,
+ "name": "City pop",
+ "accent": "#ff2e7e",
+ "soft": "#ffe0ec",
+ "fallback": "linear-gradient(#0b4fd1, #2f9bf0 55%, #c8f1ff)",
+ "hidden": true
+}

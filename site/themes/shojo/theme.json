@@ -1,0 +1,8 @@
+{
+ "order": 4,
+ "name": "Shōjo",
+ "accent": "#c2409a",
+ "soft": "#fbdcf1",
+ "fallback": "radial-gradient(circle at 22% 18%, rgba(255,255,255,.95) 0 5%, transparent 22%), radial-gradient(circle at 82% 68%, rgba(255,255,255,.8) 0 4%, transparent 20%), radial-gradient(circle at 35% 85%, rgba(255,255,255,.7) 0 3%, transparent 16%), linear-gradient(160deg, #ffb3dd, #d4b8ff 55%, #a8dcff)",
+ "hidden": true
+}

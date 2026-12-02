@@ -1,0 +1,8 @@
+{
+ "order": 5,
+ "name": "Kaiju",
+ "accent": "#2f8f1f",
+ "soft": "#dcf5d3",
+ "fallback": "radial-gradient(circle at 50% 108%, #d4ff3a 0 10%, #3aa52b 28%, #0d2a1c 62%, #050d0a 100%)",
+ "hidden": true
+}

@@ -1,0 +1,7 @@
+{
+ "order": 0.1,
+ "name": "Hazubando",
+ "accent": "#24406e",
+ "soft": "#dbe4f3",
+ "fallback": "linear-gradient(160deg, #f3e6cf, #d9b98a)"
+}
