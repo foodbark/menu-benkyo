@@ -182,11 +182,16 @@ function speak(text) {
     clearTimeout(speakWatch);
     if (e.error !== 'interrupted' && e.error !== 'canceled') toast('Audio failed: ' + e.error + (voice ? ' (voice: ' + voice.name + ')' : ''));
   };
-  speechSynthesis.cancel();   // clears anything stuck in the queue
-  speechSynthesis.resume();   // and a paused state, which otherwise swallows everything silently
-  // Chrome can drop an utterance queued in the same tick as cancel().
-  setTimeout(() => speechSynthesis.speak(u), 80);
-  speakWatch = setTimeout(() => toast('Audio did not start' + (voice ? ' (voice: ' + voice.name + ')' : ' (no Japanese voice listed)') + '. Check the tab is not muted.'), 4000);
+  // iPhone and iPad only speak when speak() runs directly inside the tap, so the normal path must not be deferred.
+  // Only when something is already queued do we cancel it first; Chrome can drop an utterance queued in the same
+  // tick as cancel(), so that one case waits a moment.
+  const busy = speechSynthesis.speaking || speechSynthesis.pending;
+  if (busy) speechSynthesis.cancel();
+  speechSynthesis.resume();   // a paused state otherwise swallows everything silently
+  if (busy) setTimeout(() => speechSynthesis.speak(u), 80); else speechSynthesis.speak(u);
+  const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  speakWatch = setTimeout(() => toast('Audio did not start' + (voice ? ' (voice: ' + voice.name + ')' : ' (no Japanese voice listed)')
+    + (apple ? '. Check the volume and that the silent switch is off.' : '. Check the tab is not muted.')), 4000);
 }
 const sizeClass = s => (s.length <= 3 ? 'xl' : s.length <= 6 ? 'lg' : s.length <= 10 ? 'md' : 'sm');
 const speakBtn = it => (canSpeak ? `<button class="icon" data-a="speak" data-t="${esc(it.kana)}" aria-label="Play audio"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>` : '');
