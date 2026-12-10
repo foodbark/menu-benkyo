@@ -354,6 +354,67 @@ body::before {
 .sk-rows li.no .re small { color: var(--bad); font-weight: 700; }
 .result .bigglyph { font-size: 64px; }
 .sk-money { font-size: 14px; }
+
+/* ---- Izakaya game (izakaya.js). Shares the .sk- boxes, panel and result rows with the ticket machine. ---- */
+@font-face { font-family: "Yusei Magic"; src: url("fonts/yusei-magic.woff2") format("woff2"); font-display: swap; }
+/* The wall reads right to left, like the real thing: wooden boards name a section, paper strips are the dishes. */
+.iz-wall {
+  margin-top: 12px; padding: 12px 8px; display: flex; flex-flow: row-reverse wrap; gap: 8px 5px; justify-content: flex-start;
+  border-radius: 14px; border: 3px solid #2a1a10;
+  background: repeating-linear-gradient(90deg, #6b452c 0 46px, #643f28 46px 48px, #70492f 48px 97px, #5e3b25 97px 99px);
+}
+.iz-strip, .iz-board {
+  flex: none; width: 42px; height: 176px; display: flex; flex-direction: column; align-items: center;
+  font-family: "Yusei Magic", var(--mincho); text-shadow: none;
+}
+.iz-strip {
+  position: relative; padding: 7px 0 4px; border: 0; border-radius: 1px; background: #fdfbf3; color: #141414;
+  box-shadow: 1px 2px 3px rgba(0, 0, 0, .45);
+}
+.iz-strip:nth-child(3n) { transform: rotate(.6deg); }
+.iz-strip:nth-child(4n+1) { transform: rotate(-.7deg); }
+.iz-strip .nm { font-family: inherit; flex: 1; writing-mode: vertical-rl; text-orientation: upright; font-size: 23px; line-height: 1; letter-spacing: .02em; white-space: nowrap; }
+.iz-strip.mid .nm { font-size: 20px; }
+.iz-strip.long .nm { font-size: 17.5px; }
+.iz-strip .yen { font: 700 14px/1.3 system-ui, sans-serif; color: #d0171f; letter-spacing: -.03em; }
+.iz-strip .n {
+  position: absolute; top: -6px; left: -5px; min-width: 22px; height: 22px; display: grid; place-items: center; border-radius: 11px;
+  background: #d0171f; color: #fff; border: 2px solid #fff; font: 700 13px system-ui, sans-serif;
+}
+.iz-strip.sel { outline: 4px solid #ffb300; outline-offset: 1px; z-index: 1; }
+.iz-strip:active { transform: translateY(1px); }
+.iz-board {
+  justify-content: center; border-radius: 3px; border: 1px solid #8a6034; color: #1c120a;
+  background: linear-gradient(90deg, #e2bd86, #d5aa6e 45%, #e6c592 70%, #cfa468);
+  box-shadow: 1px 2px 3px rgba(0, 0, 0, .45); writing-mode: vertical-rl; text-orientation: upright; font-size: 27px; letter-spacing: .08em;
+}
+.iz-ask { gap: 6px; }
+.iz-ask .sk-chips button { font-size: 17px; }
+.iz-panel { background: #30353a; border: 3px solid #1b1e21; border-radius: 14px; color: #fff; }
+.iz-panel .sk-key.go { flex: 1; min-height: 48px; }
+.iz-pick { display: grid; gap: 6px; padding-bottom: 4px; border-bottom: 1px solid #555; }
+.iz-pick .seg { background: #f2f2f2; color: #111; }
+.iz-name { display: flex; align-items: baseline; gap: 8px; }
+.iz-name b { font-size: 22px; }
+.iz-name small { flex: 1; font-size: 13px; color: #d8d8d8; }
+.iz-name b + .iz-x { margin-left: auto; }
+.iz-x { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid #777; background: none; color: #fff; font-size: 20px; line-height: 1; }
+.iz-preview { display: flex; align-items: baseline; gap: 10px; min-height: 36px; font-size: 22px; font-weight: 700; color: #ffe9a8; }
+.iz-preview small { flex: 1; font-size: 14px; font-weight: 400; font-style: italic; color: #e6e6e6; }
+.iz-preview .link { padding: 4px 8px; font-size: 20px; }
+.iz-steps { display: grid; gap: 4px; }
+.iz-step { display: flex; align-items: center; gap: 6px; padding: 3px 4px 3px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: 15px; }
+.iz-step span { flex: 1; }
+.iz-step b { min-width: 22px; text-align: center; font-size: 18px; }
+.iz-step button { width: 40px; height: 38px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); font-size: 20px; font-weight: 700; }
+.iz-step button:disabled { opacity: .3; }
+.iz-step.on { border: 3px solid var(--teal); font-weight: 700; }
+.iz-table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: center; }
+.iz-table th, .iz-table td { padding: 4px 1px; border-top: 1px solid var(--line); font-weight: 400; }
+.iz-table tr:first-child th { border-top: 0; color: var(--mute); }
+.iz-table th b { font-size: 20px; }
+.iz-table small { display: block; font-size: 10.5px; }
+@media (min-width: 720px) { .iz-wall { max-width: 620px; margin-left: auto; margin-right: auto; } }
 :root[data-theme] .sk-box { text-shadow: 0 0 3px rgba(255, 253, 248, .95), 0 0 8px rgba(255, 253, 248, .8); }
 :root[data-theme="matsuri"] .sk-box { border: 3px solid #111; box-shadow: 5px 5px 0 #111; }
 @media (min-width: 760px) {
@@ -364,10 +425,11 @@ body::before {
 <body>
 <main id="app"></main>
 <noscript>This app needs JavaScript.</noscript>
-<script src="words.js?v=18"></script>
-<script src="images.js?v=18"></script>
-<script src="themes.js?v=18"></script>
-<script src="shokkenki.js?v=18"></script>
-<script src="app.js?v=18"></script>
+<script src="words.js?v=19"></script>
+<script src="images.js?v=19"></script>
+<script src="themes.js?v=19"></script>
+<script src="shokkenki.js?v=19"></script>
+<script src="izakaya.js?v=19"></script>
+<script src="app.js?v=19"></script>
 </body>
 </html>

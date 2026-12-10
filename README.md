@@ -14,7 +14,8 @@
 A phone-first web app for practising Japanese menu reading before a trip to Tokyo and Nagano.
 Static files, no build step, no server state. Progress is kept in each browser's localStorage.
 
-- `site/` is the whole app: `index.html` (markup and styles), `app.js` (logic), `words.js` (vocabulary).
+- `site/` is the whole app: `index.html` (markup and styles), `app.js` (logic), `words.js` (vocabulary), and one
+  file per game.
 - `server/nginx-menu.conf` is the nginx site for jester.
 - `deploy.sh` rsyncs `site/` to jester.
 - `screenshots/` holds the pictures at the top of this page.
@@ -31,6 +32,14 @@ Static files, no build step, no server state. Progress is kept in each browser's
   notes, presses the Japanese buttons and collects tickets and change; the chef reads the tickets and builds the
   order. Two players pass one phone, or either role can be practised alone. An order is a plain object, ready to be
   sent between two phones later.
+
+- **Izakaya game** (`site/izakaya.js`): practise ordering at the bar. The wall is hung with paper strips (a
+  different set of dishes each round, under wooden section boards); the customer taps a strip, picks how many and
+  which counter (つ for anything, 杯 for glasses, 本 for bottles and skewers), then says the whole order out loud.
+  The bartender listens and loads the tray. Two players pass one phone, or either role alone. As with the ticket
+  machine, an order is a plain object (`{ wall, lines }`) so it can be sent between two phones later.
+  The strips use the Yusei Magic marker font (SIL Open Font License, `site/fonts/OFL.txt`), cut down to the
+  characters the app uses by `tools/build-font.py`; rerun that after adding dishes with new kanji.
 
 A right answer moves a card up a box and it comes back after 0.4, 1, 3, 7, 14, then 30 days. A card counts as
 learned from box 3.
