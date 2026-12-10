@@ -54,9 +54,9 @@ Then, from this checkout, whenever the app or the word list changes:
 ```
 
 It is served at `http://menubenkyo.beckwithhaus` and `http://menubenkyo.bwh`, which are host entries on the router
-(GL-MT6000 admin → Network → DNS → Edit Hosts: `192.168.8.202 menubenkyo.beckwithhaus menubenkyo.bwh`). It also
-answers at `http://192.168.8.202:8090` with no DNS at all. A phone using Private DNS or a VPN skips the router's
-names; use the IP address there.
+(GL-MT6000 admin → Network → DNS → Edit Hosts: jester's address, then `menubenkyo.beckwithhaus menubenkyo.bwh`).
+It also answers on port 8090 at jester's IP address with no DNS at all. A phone using Private DNS or a VPN skips
+the router's names; use the IP address there.
 
 On the phone, open the address and use "Add to Home Screen". The app only loads while the phone is on the home
 network: it is plain HTTP, so it cannot install an offline copy.
