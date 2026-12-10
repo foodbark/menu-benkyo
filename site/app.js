@@ -70,7 +70,7 @@ function applyTheme() {
   const pack = PACKS.find(p => p.id === state.theme);
   if (pack) {
     const [, name, arg] = location.hash.split('/');
-    const section = name === 'kana' ? 'kana' : !name ? 'home' : arg;
+    const section = name === 'kana' ? 'kana' : name === 'shokkenki' ? 'noodle' : !name ? 'home' : arg;
     const file = pack.files[section] || pack.files.home;
     set['--bgimg'] = [file && `url("themes/${pack.id}/${file}")`, pack.fallback].filter(Boolean).join(', ');
     set['--teal'] = pack.accent;
@@ -252,6 +252,10 @@ function homeView() {
         <a class="deck" href="#/kana">
           <span class="glyph" lang="ja">あ</span>
           <span class="body"><b>Kana drill</b><small>Hiragana and katakana speed practice</small></span>
+        </a>
+        <a class="deck" href="#/shokkenki">
+          <span class="glyph" lang="ja">券</span>
+          <span class="body"><b>Ticket machine game</b><small>Order ramen at the 食券機: one of you pays and orders, the other cooks</small></span>
         </a>
       </nav>
       <footer class="foot">
@@ -567,6 +571,7 @@ function route() {
     : name === 'quiz' ? quizView(arg)
     : name === 'menu' ? menuView(arg)
     : name === 'kana' ? kanaView()
+    : name === 'shokkenki' ? shokkenkiView()
     : homeView();
   applyTheme();
   draw();

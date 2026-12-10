@@ -253,14 +253,119 @@ body::before {
   .card { min-height: 340px; }
   .card.quiz { min-height: 220px; }
 }
+/* ---- Ticket machine game (shokkenki.js) ---- */
+.sk-box { margin-top: 12px; padding: 14px; display: grid; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.sk-box small { color: var(--mute); font-size: 13px; }
+.sk-box h3 { margin: 6px 0 0; font-size: 14px; }
+.sk-box h3 small { font-weight: 400; }
+.sk-opts .switch { font-size: 14px; }
+.sk-opts .seg button { font-size: 14px; }
+.sk-center { text-align: center; justify-items: center; }
+.sk-want { margin: 0; padding-left: 20px; font-size: 17px; }
+.sk-q { font-size: 30px; font-weight: 700; font-family: var(--mincho); color: var(--teal); }
+.sk-say { font-size: 22px; font-weight: 600; }
+.sk-seg button { display: grid; gap: 1px; align-content: center; padding: 6px 2px; min-height: 48px; font-size: 16px; border-left: 1px solid var(--line); }
+.sk-seg button:first-child { border-left: 0; }
+.sk-seg button small { font-size: 11px; color: inherit; opacity: .8; }
+.sk-seg button.on { font-weight: 700; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .35); }
+
+.sk-machine { margin-top: 12px; padding: 10px; border-radius: 16px; background: #30353a; border: 3px solid #1b1e21; color: #fff; }
+.sk-sign { text-align: center; font-size: 13px; font-weight: 600; color: #ffe9a8; }
+.sk-sign small { display: block; font-weight: 400; font-size: 11px; color: #d8d8d8; }
+.sk-machine h3 { display: flex; justify-content: space-between; align-items: baseline; margin: 10px 0 6px; padding: 3px 8px; border-radius: 6px; background: #b3122b; font-size: 13px; }
+.sk-machine h3 small { font-weight: 400; font-size: 11px; }
+.sk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+/* A button you can afford is lit: bright, thick-bordered and with a filled lamp, so it does not rely on colour. */
+.sk-btn {
+  position: relative; min-height: 62px; padding: 6px 2px 4px; border-radius: 8px; border: 2px solid #5d6266; background: #8d8f8c; color: #1b1b1b;
+  display: grid; align-content: center; justify-items: center; gap: 1px; font-weight: 700; font-size: 14px; line-height: 1.15; overflow-wrap: anywhere;
+}
+.sk-btn small { font-weight: 500; font-size: 10px; }
+.sk-btn .yen { font-size: 12px; font-weight: 600; }
+.sk-btn .lamp { position: absolute; top: 3px; right: 3px; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #444; }
+.sk-btn.lit { background: #fffbe2; border: 3px solid #ffb300; }
+.sk-btn.lit .lamp { background: #d81b1b; border-color: #7a0000; }
+.sk-btn:active { transform: translateY(1px); }
+
+.sk-panel {
+  position: sticky; bottom: calc(8px + env(safe-area-inset-bottom)); margin-top: 10px; padding: 8px; display: grid; gap: 6px;
+  background: #22262a; color: #fff; border-radius: 14px; box-shadow: 0 -2px 12px rgba(0, 0, 0, .4);
+}
+.sk-tray { display: flex; gap: 6px; overflow-x: auto; min-height: 34px; align-items: center; font-size: 12px; color: #c4c4c4; }
+.sk-change { font-size: 14px; color: #ffe9a8; }
+.sk-display { display: flex; gap: 6px; align-items: stretch; }
+.sk-lcd { flex: 1; display: grid; padding: 3px 10px; border-radius: 8px; background: #0b1a10; color: #8dffa6; font: 700 21px ui-monospace, Menlo, Consolas, monospace; }
+.sk-lcd small { font: 500 10px var(--jp); color: #a9d9b3; }
+.sk-key { display: grid; align-content: center; min-height: 46px; padding: 0 12px; border-radius: 8px; border: 2px solid #999; background: #f2f2f2; color: #111; font-weight: 700; }
+.sk-key small { font-weight: 400; font-size: 10px; }
+.sk-key.go { background: var(--teal); border-color: #fff; color: var(--teal-ink); }
+.sk-wallet { display: flex; gap: 6px; align-items: center; }
+.sk-coins { flex: 1; display: flex; align-items: flex-end; justify-content: space-between; }
+.sk-bills { flex: none; display: grid; gap: 5px; }
+.sk-slot { display: grid; justify-items: center; gap: 2px; min-width: 0; padding: 2px 0; border: 0; background: none; color: #e6e6e6; }
+.sk-slot small { font-size: 10.5px; white-space: nowrap; }
+.sk-slot:disabled, .sk-bill:disabled { opacity: .3; }
+.sk-slot:active .sk-coin, .sk-bill:active { transform: translateY(-3px); }
+.sk-coin {
+  display: grid; place-items: center; border-radius: 50%; border: 2px solid rgba(0, 0, 0, .45); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5);
+  font-family: var(--mincho); font-weight: 900; line-height: 1; color: #1d1608;
+}
+.sk-coin i { font-style: normal; }
+.sk-coin.holed { grid-template-rows: 1fr auto 1fr; }
+.sk-coin.holed u { width: 8px; height: 8px; border-radius: 50%; background: #22262a; border: 1px solid rgba(0, 0, 0, .5); }
+.sk-coin.y1 { width: 33px; height: 33px; font-size: 12px; background: #eceff1; }
+.sk-coin.y5 { width: 39px; height: 39px; font-size: 11.5px; background: #dcba5c; }
+.sk-coin.y10 { width: 40px; height: 40px; font-size: 13px; background: #c98548; }
+.sk-coin.y50 { width: 38px; height: 38px; font-size: 11px; background: #d3d8dc; }
+.sk-coin.y100 { width: 40px; height: 40px; font-size: 13px; background: #d3d8dc; }
+.sk-coin.y500 { width: 46px; height: 46px; font-size: 12.5px; background: radial-gradient(circle, #e3e6e9 0 58%, #d9bd62 60%); }
+.sk-bill {
+  display: flex; flex-wrap: wrap; gap: 0 6px; align-items: baseline; justify-content: center; width: 74px; min-height: 30px; padding: 3px 4px; border-radius: 3px;
+  border: 1px solid #55634c; background: #dce7d2; color: #1f2c19; font: 700 14px var(--mincho);
+}
+.sk-bill small { font: 600 10.5px system-ui, sans-serif; white-space: nowrap; }
+.sk-bill .num { width: 100%; text-align: center; }
+.sk-slot small { text-align: center; line-height: 1.2; }
+.sk-bill.y10000 { background: #ecdfc4; border-color: #6d5c3a; color: #33270f; }
+
+.sk-tickets { display: flex; flex-wrap: wrap; gap: 8px; }
+.sk-ticket {
+  display: grid; justify-items: center; gap: 1px; padding: 6px 12px; background: #fff; color: #111; text-shadow: none;
+  border: 1px solid #999; border-left: 4px dotted #999; border-radius: 4px; font-family: var(--mincho);
+}
+.sk-ticket b { font-size: 21px; }
+.sk-ticket small { font-size: 11px; color: #555; }
+.sk-ticket.mini { flex: none; padding: 4px 8px; font-size: 13px; font-weight: 700; }
+.sk-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.sk-choices .btn { min-height: 46px; padding: 6px 8px; font-size: 14px; display: block; }
+.sk-choices .btn.on { border: 3px solid var(--teal); font-weight: 700; }
+.sk-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.sk-chips button { min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--line); background: var(--bg); font-size: 14px; }
+.sk-rows { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 6px; text-align: left; }
+.sk-rows li { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); text-shadow: none; }
+.sk-rows li.no { background: var(--bad-soft); border: 3px dashed var(--bad); }
+.sk-rows .mark { font-size: 20px; color: var(--good); }
+.sk-rows li.no .mark { color: var(--bad); }
+.sk-rows .rj { flex: 1; display: grid; font-size: 20px; }
+.sk-rows .re { display: grid; text-align: right; font-size: 14px; }
+.sk-rows small { font-size: 12px; color: var(--mute); }
+.sk-rows li.no .re small { color: var(--bad); font-weight: 700; }
+.result .bigglyph { font-size: 64px; }
+.sk-money { font-size: 14px; }
+:root[data-theme] .sk-box { text-shadow: 0 0 3px rgba(255, 253, 248, .95), 0 0 8px rgba(255, 253, 248, .8); }
+:root[data-theme="matsuri"] .sk-box { border: 3px solid #111; box-shadow: 5px 5px 0 #111; }
+@media (min-width: 760px) {
+  .sk-box, .sk-machine, .sk-panel { max-width: 620px; margin-left: auto; margin-right: auto; }
+}
 </style>
 </head>
 <body>
 <main id="app"></main>
 <noscript>This app needs JavaScript.</noscript>
-<script src="words.js?v=17"></script>
-<script src="images.js?v=17"></script>
-<script src="themes.js?v=17"></script>
-<script src="app.js?v=17"></script>
+<script src="words.js?v=18"></script>
+<script src="images.js?v=18"></script>
+<script src="themes.js?v=18"></script>
+<script src="shokkenki.js?v=18"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>

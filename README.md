@@ -15,6 +15,11 @@ Static files, no build step, no server state. Progress is kept in each browser's
   bottom of `words.js`); general words are listed below them without one. Tap a line to check the reading and meaning.
 - **Kana drill**: hiragana and katakana against the clock of your own patience; missed kana come up more often.
 
+- **Ticket machine game** (`site/shokkenki.js`): practise the ramen-shop 食券機. The customer feeds in coins and
+  notes, presses the Japanese buttons and collects tickets and change; the chef reads the tickets and builds the
+  order. Two players pass one phone, or either role can be practised alone. An order is a plain object, ready to be
+  sent between two phones later.
+
 A right answer moves a card up a box and it comes back after 0.4, 1, 3, 7, 14, then 30 days. A card counts as
 learned from box 3.
 
@@ -23,6 +28,12 @@ learned from box 3.
 ```bash
 python3 -m http.server 8000 -d site      # then open http://localhost:8000
 ```
+
+## On the web
+
+Every push to `main` publishes `site/` to GitHub Pages (`.github/workflows/pages.yml`):
+<https://foodbark.github.io/menu-benkyo/>. It is HTTPS, so it works away from home and "Add to Home Screen" works.
+Progress lives in each browser's localStorage per address, so it does not carry over from the jester copy.
 
 ## Deploy to jester
 
