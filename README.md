@@ -1,11 +1,23 @@
 # Menu Study (メニュー勉強)
 
+<table align="center">
+  <tr>
+    <td><img src="screenshots/waifu.jpg" width="300" alt="The ramen deck in the Waifu theme"></td>
+    <td><img src="screenshots/hazubando.jpg" width="300" alt="The ramen deck in the Hazubando theme"></td>
+  </tr>
+  <tr>
+    <td align="center">waifu</td>
+    <td align="center">husbando</td>
+  </tr>
+</table>
+
 A phone-first web app for practising Japanese menu reading before a trip to Tokyo and Nagano.
 Static files, no build step, no server state. Progress is kept in each browser's localStorage.
 
 - `site/` is the whole app: `index.html` (markup and styles), `app.js` (logic), `words.js` (vocabulary).
 - `server/nginx-menu.conf` is the nginx site for jester.
 - `deploy.sh` rsyncs `site/` to jester.
+- `screenshots/` holds the pictures at the top of this page.
 
 ## Modes
 
@@ -34,6 +46,12 @@ python3 -m http.server 8000 -d site      # then open http://localhost:8000
 Every push to `main` publishes `site/` to GitHub Pages (`.github/workflows/pages.yml`):
 <https://foodbark.github.io/menu-benkyo/>. It is HTTPS, so it works away from home and "Add to Home Screen" works.
 Progress lives in each browser's localStorage per address, so it does not carry over from the jester copy.
+
+It works with no signal. A service worker (`site/sw.js`, written by `tools/build-sw.mjs` during the deploy, so it is
+not committed) saves every file on the phone the first time the app is opened; the line under the theme buttons
+counts up and ends at "✓ Saved on this phone". After a later deploy only the changed files are fetched again. On an
+iPhone the Home Screen app keeps its own copy, apart from Safari's, so open that one once while you have a signal.
+To try the worker locally, run `node tools/build-sw.mjs` and open `http://localhost:8000/?sw`.
 
 ## Deploy to jester
 

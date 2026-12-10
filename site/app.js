@@ -222,6 +222,24 @@ const optLabel = (html, cls) => cls === 'right' ? `<span><b class="mark">✓</b>
 const meter = (n, total) => `<div class="meter"><i style="width:${total ? Math.round((n / total) * 100) : 0}%"></i></div>`;
 const PRICES = window.PRICES || {};
 
+// ---------- offline copy ----------
+// sw.js (written by tools/build-sw.mjs at deploy time) saves the whole app on the phone. It needs HTTPS, so the
+// plain-HTTP copy on the home network and a local dev server go without; add ?sw to the address to test locally.
+let offlineNote = '';
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || new URLSearchParams(location.search).has('sw'))) {
+  navigator.serviceWorker.addEventListener('message', e => {
+    const o = e.data && e.data.offline;
+    if (!o) return;
+    offlineNote = o.done >= o.total ? '✓ Saved on this phone: works with no signal'
+      : o.failed ? `Saved ${o.done} of ${o.total} for offline use. Open again with a signal to finish.`
+      : `Saving for offline use… ${o.done} of ${o.total}`;
+    const el = document.getElementById('offline');
+    if (el) el.textContent = offlineNote;
+  });
+  // Each time the app opens, ask the worker to fetch whatever is still missing and say where it stands.
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(r => r.active.postMessage('fill')).catch(() => {});
+}
+
 // ---------- views ----------
 let view = null;
 const draw = () => { app.innerHTML = view.render(); };
@@ -266,7 +284,8 @@ function homeView() {
         <span>Theme</span>
         <input type="file" id="bgfile" data-c="bgfile" accept="image/*" hidden>
         ${THEMES.map(([k, label]) => `<button data-a="theme" data-k="${k}" class="${(state.theme || '') === k ? 'on' : ''}">${label}</button>`).join('')}
-      </div>`,
+      </div>
+      <p class="offline" id="offline">${esc(offlineNote)}</p>`,
     on: {
       theme(el) {
         if (el.dataset.k === 'custom') { document.getElementById('bgfile').click(); return; }
