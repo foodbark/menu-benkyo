@@ -269,7 +269,7 @@ function homeView() {
         ${DECKS.map(row).join('')}
         <a class="deck" href="#/kanasteps">
           <span class="glyph" lang="ja">い</span>
-          <span class="body"><b>Kana steps</b><small>Learn the kana from zero: one row per level, with pictures${
+          <span class="body"><b>Kana steps</b><small>Easy katakana and hiragana: one row per level, with everyday words${
             state.kanaLv ? ` · ひ ${Math.min(state.kanaLv.hira, KANA_ROWS)}/${KANA_ROWS} · カ ${Math.min(state.kanaLv.kata, KANA_ROWS)}/${KANA_ROWS}` : ''}</small></span>
         </a>
         <a class="deck" href="#/kana">
@@ -533,27 +533,39 @@ const KANA_HIRA = BASE.split(' ').map(p => ({ k: p[0], r: p[0] === 'を' ? 'wo' 
 }, 0);
 const KANA_KATA = KANA_HIRA.map(x => ({ ...x, k: toKata(x.k) }));
 const KANA_ROWS = 15;
-// Picture book: a word from the decks that uses the kana, like "A is for apple". Words that start with it, have a
-// photo, or are part-way learned in the flashcards are likelier to be picked. A katakana with no word of its own
+// Everyday words (kanawords.js): things met outside a menu, each with an emoji standing in for a photo.
+const KANA_WORDS = (window.KANA_WORDS || []).map(([jp, kana, en, emoji]) => ({
+  id: 'kw:' + jp, deck: 'everyday', jp, kana: kana || jp, en, emoji, note: '', romaji: romaji(kana || jp),
+}));
+// Picture book: a word that uses the kana, like "A is for apple", drawn from the everyday words and the food decks.
+// Everyday words, words that start with the kana, and deck words part-way learned in the flashcards are likelier
+// to be picked; a word with a photo or an emoji always beats one without. A katakana with no word of its own
 // borrows one from its hiragana twin. The ordering-phrases deck is left out: phrases are too long for this.
 function kanaWord(k) {
   const pick = ch => {
-    let c = ALL.items.filter(it => it.deck !== 'talk' && it.kana.includes(ch));
-    if (c.some(it => IMAGES[it.id])) c = c.filter(it => IMAGES[it.id]);
+    let c = KANA_WORDS.concat(ALL.items.filter(it => it.deck !== 'talk')).filter(it => it.kana.includes(ch));
+    if (c.some(it => it.emoji || IMAGES[it.id])) c = c.filter(it => it.emoji || IMAGES[it.id]);
     const bag = c.flatMap(it => {
       const p = state.p[it.id];
-      return Array((it.kana.startsWith(ch) ? 4 : 1) * (p && p.b < 3 ? 3 : 1)).fill(it);
+      return Array((it.kana.startsWith(ch) ? 4 : 1) * (it.emoji ? 2 : p && p.b < 3 ? 3 : 1)).fill(it);
     });
     return bag.length ? { it: bag[Math.floor(Math.random() * bag.length)], ch } : null;
   };
   return pick(k) || (toHira(k) !== k ? pick(toHira(k)) : null);
+}
+// Everyday words that can be read with the rows learned so far (long marks and small kana come for free).
+function kanaReadable(table, rows) {
+  const known = new Set(table.filter(x => x.row < rows).map(x => x.k));
+  const fresh = new Set(table.filter(x => x.row === rows - 1).map(x => x.k));
+  const base = c => ({ ッ: 'ツ', ャ: 'ヤ', ュ: 'ユ', ョ: 'ヨ', ァ: 'ア', ィ: 'イ', ゥ: 'ウ', ェ: 'エ', ォ: 'オ', っ: 'つ', ゃ: 'や', ゅ: 'ゆ', ょ: 'よ' }[c] || c);
+  return KANA_WORDS.filter(w => [...w.kana].every(c => c === 'ー' || known.has(base(c))) && [...w.kana].some(c => fresh.has(base(c))));
 }
 function kanaPageHTML(q, page) {
   const { it, ch } = page;
   const lit = esc(it.kana).split(ch).join(`<mark>${ch}</mark>`);
   return `
     <div class="abc">
-      ${picHTML(it)}
+      ${it.emoji ? `<div class="abc-emoji" aria-hidden="true">${it.emoji}</div>` : picHTML(it)}
       <div class="abc-for"><b lang="ja">${q.k}</b>${ch !== q.k ? ` = <b lang="ja">${ch}</b>` : ''} <span>${esc(q.r)}</span> ${it.kana.startsWith(ch) ? 'is for' : 'is in'}</div>
       <div class="abc-word" lang="ja">${lit}${it.jp !== it.kana ? `<small>${esc(it.jp)}</small>` : ''}</div>
       <div class="abc-en">${state.romaji ? `<i>${esc(it.romaji)}</i> · ` : ''}${esc(it.en)} ${speakBtn(it)}</div>
@@ -566,7 +578,7 @@ function kanaPageHTML(q, page) {
 function kanaStepsView() {
   const TARGET = 3;
   if (!state.kanaLv) state.kanaLv = { hira: 0, kata: 0 };
-  let script = state.kanaStepSet || 'hira';
+  let script = state.kanaStepSet || 'kata';
   const all = () => (script === 'hira' ? KANA_HIRA : KANA_KATA);
   const row = i => all().filter(x => x.row === i);
   const rnd = n => Math.floor(Math.random() * n);
@@ -606,7 +618,7 @@ function kanaStepsView() {
     return `
       ${topbar('#/', 'Kana steps', `${Math.min(done, KANA_ROWS)}/${KANA_ROWS}`)}
       <div class="seg">
-        ${[['hira', 'ひらがな'], ['kata', 'カタカナ']].map(([k, label]) =>
+        ${[['kata', 'カタカナ'], ['hira', 'ひらがな']].map(([k, label]) =>
           `<button data-a="script" data-k="${k}" class="${script === k ? 'on' : ''}" lang="ja">${label}</button>`).join('')}
       </div>
       <nav class="decks steps">
@@ -648,12 +660,17 @@ function kanaStepsView() {
     ${page ? '<div class="actions"><button class="btn primary" data-a="next"><b>Next</b></button></div>' : ''}`;
   const upHTML = () => {
     const done = state.kanaLv[script], more = lv + 1 < KANA_ROWS;
+    const can = shuffle(kanaReadable(all(), lv + 1)).slice(0, 6);
     return `
       ${bar('Level passed')}
       <section class="result">
         <div class="bigglyph" lang="ja">合格</div>
         <h2>Gōkaku! Level ${lv + 1} passed.</h2>
         <p class="step-learned" lang="ja">${row(lv).map(x => x.k).join(' ')}</p>
+        ${can.length ? `<section class="sk-box step-can">
+          <b>You can now read:</b>
+          ${can.map(w => `<div><span aria-hidden="true">${w.emoji}</span><b lang="ja">${esc(w.kana)}</b><small>${state.romaji ? `<i>${esc(w.romaji)}</i> · ` : ''}${esc(w.en)}</small></div>`).join('')}
+        </section>` : ''}
         <p>${done >= KANA_ROWS ? `That is every ${script === 'hira' ? 'hiragana' : 'katakana'}. The kana drill mixes them all for speed.` : `${done} of ${KANA_ROWS} levels done.`}</p>
         ${more ? `<button class="btn primary" data-a="lv" data-i="${lv + 1}"><b>Level ${lv + 2}: <span lang="ja">${row(lv + 1).map(x => x.k).join(' ')}</span></b></button>` : ''}
         <button class="btn" data-a="map"><b>All levels</b></button>

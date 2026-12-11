@@ -29,10 +29,13 @@ Static files, no build step, no server state. Progress is kept in each browser's
 - **Kana steps**: the kana from zero, one row of the table per level (あ い う え お, then か き く け こ, and so
   on through the voiced rows; 15 levels each for hiragana and katakana). A new kana starts with two answers to
   choose from and gains one each time you get it right; three right answers each passes the level and unlocks the
-  next, while earlier rows keep coming back as review. Every answer shows a picture-book word.
+  next, while earlier rows keep coming back as review. Every answer shows a picture-book word, and a passed level
+  lists everyday words you can now read. It opens on katakana, since loanwords are the quickest win.
 - **Kana drill**: hiragana and katakana against the clock of your own patience; missed kana come up more often.
   With "Picture book" on, each answer shows a word from the decks that uses the kana, with its photo when there is
   one ("ら is for らーめん"), favouring words you are part-way through learning; turn it off for a pure speed drill.
+  The words come from the food decks and from `site/kanawords.js`, a list of everyday words (タクシー, ホテル,
+  えき, ゆき) that each carry an emoji as their picture; add a line there to add a word.
 
 - **Ticket machine game** (`site/shokkenki.js`): practise the ramen-shop 食券機. The customer feeds in coins and
   notes, presses the Japanese buttons and collects tickets and change; the chef reads the tickets and builds the

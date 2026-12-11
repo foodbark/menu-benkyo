@@ -276,6 +276,12 @@ body::before {
 /* ---- Kana drill picture book ---- */
 .abc { display: grid; justify-items: center; gap: 2px; text-align: center; }
 .abc .pic { width: min(100%, 240px); }
+.abc-emoji { font-size: 110px; line-height: 1.25; text-shadow: none; }
+.step-can { text-align: left; }
+.step-can div { display: flex; align-items: baseline; gap: 10px; padding: 4px 0; border-top: 1px solid var(--line); }
+.step-can div > span { font-size: 22px; }
+.step-can div b { font-size: 22px; }
+.step-can div small { flex: 1; text-align: right; }
 .abc-for { color: var(--mute); font-size: 15px; }
 .abc-for b { font-size: 22px; color: var(--teal); }
 .abc-for span { font-weight: 700; color: var(--ink); }
@@ -455,11 +461,12 @@ body::before {
 <body>
 <main id="app"></main>
 <noscript>This app needs JavaScript.</noscript>
-<script src="words.js?v=21"></script>
-<script src="images.js?v=21"></script>
-<script src="themes.js?v=21"></script>
-<script src="shokkenki.js?v=21"></script>
-<script src="izakaya.js?v=21"></script>
-<script src="app.js?v=21"></script>
+<script src="words.js?v=22"></script>
+<script src="images.js?v=22"></script>
+<script src="themes.js?v=22"></script>
+<script src="kanawords.js?v=22"></script>
+<script src="shokkenki.js?v=22"></script>
+<script src="izakaya.js?v=22"></script>
+<script src="app.js?v=22"></script>
 </body>
 </html>
