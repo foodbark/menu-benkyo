@@ -27,6 +27,8 @@ Static files, no build step, no server state. Progress is kept in each browser's
 - **Read the menu**: the deck laid out as a menu. Orderable items carry a typical price (the `PRICES` table at the
   bottom of `words.js`); general words are listed below them without one. Tap a line to check the reading and meaning.
 - **Kana drill**: hiragana and katakana against the clock of your own patience; missed kana come up more often.
+  With "Picture book" on, each answer shows a word from the decks that uses the kana, with its photo when there is
+  one ("ら is for らーめん"), favouring words you are part-way through learning; turn it off for a pure speed drill.
 
 - **Ticket machine game** (`site/shokkenki.js`): practise the ramen-shop 食券機. The customer feeds in coins and
   notes, presses the Japanese buttons and collects tickets and change; the chef reads the tickets and builds the

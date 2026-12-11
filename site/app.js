@@ -526,6 +526,33 @@ function kanaView() {
   let set = state.kanaSet || 'kata';
   let q, opts, picked, streak = 0, best = 0, timer = null;
   const weak = new Map(); // kana → extra weight after a miss, this session
+  // Picture book: each answer comes with a word from the decks that uses the kana, like "A is for apple".
+  // Words that start with it, have a photo, or are part-way learned in the flashcards are likelier to be picked.
+  // A katakana with no word of its own borrows one from its hiragana twin. The ordering-phrases deck is left out.
+  let page = null;
+  const wordFor = k => {
+    const pick = ch => {
+      let c = ALL.items.filter(it => it.deck !== 'talk' && it.kana.includes(ch)); // phrases are too long for a picture book
+      if (c.some(it => IMAGES[it.id])) c = c.filter(it => IMAGES[it.id]);
+      const bag = c.flatMap(it => {
+        const p = state.p[it.id];
+        return Array((it.kana.startsWith(ch) ? 4 : 1) * (p && p.b < 3 ? 3 : 1)).fill(it);
+      });
+      return bag.length ? { it: bag[Math.floor(Math.random() * bag.length)], ch } : null;
+    };
+    return pick(k) || (toHira(k) !== k ? pick(toHira(k)) : null);
+  };
+  const pageHTML = () => {
+    const { it, ch } = page;
+    const lit = esc(it.kana).split(ch).join(`<mark>${ch}</mark>`);
+    return `
+      <div class="abc">
+        ${picHTML(it)}
+        <div class="abc-for"><b lang="ja">${q.k}</b>${ch !== q.k ? ` = <b lang="ja">${ch}</b>` : ''} <span>${esc(q.r)}</span> ${it.kana.startsWith(ch) ? 'is for' : 'is in'}</div>
+        <div class="abc-word" lang="ja">${lit}${it.jp !== it.kana ? `<small>${esc(it.jp)}</small>` : ''}</div>
+        <div class="abc-en">${state.romaji ? `<i>${esc(it.romaji)}</i> · ` : ''}${esc(it.en)} ${speakBtn(it)}</div>
+      </div>`;
+  };
   const next = () => {
     const pool = sets[set];
     const bag = pool.flatMap(x => Array(1 + (weak.get(x.k) || 0)).fill(x));
@@ -540,6 +567,7 @@ function kanaView() {
     }
     opts = shuffle([q.r, ...wrong]);
     picked = null;
+    page = null;
   };
   next();
   return {
@@ -549,13 +577,15 @@ function kanaView() {
         ${[['hira', 'ひらがな'], ['kata', 'カタカナ'], ['both', 'Both']].map(([k, label]) =>
           `<button data-a="set" data-k="${k}" class="${set === k ? 'on' : ''}" lang="ja">${label}</button>`).join('')}
       </div>
-      <section class="card quiz"><div class="jp xl" lang="ja">${q.k}</div></section>
+      <section class="card quiz">${page ? pageHTML() : `<div class="jp xl" lang="ja">${q.k}</div>`}</section>
       <div class="opts grid">
         ${opts.map((o, k) => {
           const cls = picked === null ? '' : o === q.r ? 'right' : k === picked ? 'wrong' : 'dim';
           return `<button class="btn opt ${cls}" data-a="choose" data-k="${k}">${optLabel(o, cls)}</button>`;
         }).join('')}
       </div>
+      ${page ? '<div class="actions"><button class="btn primary" data-a="next"><b>Next</b></button></div>' : ''}
+      <label class="switch abc-switch"><input type="checkbox" data-c="book" ${state.kanaBook !== false ? 'checked' : ''}> Picture book: show a word with each answer</label>
       <p class="counts center">Best streak this session: ${best}</p>`,
     on: {
       set(el) {
@@ -577,9 +607,16 @@ function kanaView() {
           streak = 0;
           weak.set(q.k, 3);
         }
+        // With the picture book on, the page stays up until Next; without it the drill hurries on by itself.
+        page = state.kanaBook !== false ? wordFor(q.k) : null;
         draw();
-        timer = setTimeout(() => { next(); draw(); }, ok ? 450 : 1500);
+        if (!page) timer = setTimeout(() => { next(); draw(); }, ok ? 450 : 1500);
       },
+      next() { next(); draw(); },
+      speak(el) { speak(el.dataset.t); },
+    },
+    change: {
+      book(el) { state.kanaBook = el.checked; save(); },
     },
     leave() { clearTimeout(timer); },
   };

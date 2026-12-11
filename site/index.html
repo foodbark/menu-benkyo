@@ -255,6 +255,18 @@ body::before {
   .card { min-height: 340px; }
   .card.quiz { min-height: 220px; }
 }
+/* ---- Kana drill picture book ---- */
+.abc { display: grid; justify-items: center; gap: 2px; text-align: center; }
+.abc .pic { width: min(100%, 240px); }
+.abc-for { color: var(--mute); font-size: 15px; }
+.abc-for b { font-size: 22px; color: var(--teal); }
+.abc-for span { font-weight: 700; color: var(--ink); }
+.abc-word { font-size: 34px; font-weight: 700; line-height: 1.2; }
+.abc-word mark { background: none; color: var(--teal); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+.abc-word small { display: block; font-size: 17px; font-weight: 500; color: var(--mute); }
+.abc-en { display: flex; align-items: center; gap: 6px; font-size: 15px; }
+.abc-switch { display: flex; gap: 8px; justify-content: center; margin-top: 14px; font-size: 14px; color: var(--mute); }
+:root[data-theme] .abc-switch { padding: 6px 14px; background: var(--panel); border-radius: 14px; }
 /* ---- Ticket machine game (shokkenki.js) ---- */
 .sk-box { margin-top: 12px; padding: 14px; display: grid; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
 .sk-box small { color: var(--mute); font-size: 13px; }
@@ -425,11 +437,11 @@ body::before {
 <body>
 <main id="app"></main>
 <noscript>This app needs JavaScript.</noscript>
-<script src="words.js?v=19"></script>
-<script src="images.js?v=19"></script>
-<script src="themes.js?v=19"></script>
-<script src="shokkenki.js?v=19"></script>
-<script src="izakaya.js?v=19"></script>
-<script src="app.js?v=19"></script>
+<script src="words.js?v=20"></script>
+<script src="images.js?v=20"></script>
+<script src="themes.js?v=20"></script>
+<script src="shokkenki.js?v=20"></script>
+<script src="izakaya.js?v=20"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>
