@@ -70,7 +70,7 @@ function applyTheme() {
   const pack = PACKS.find(p => p.id === state.theme);
   if (pack) {
     const [, name, arg] = location.hash.split('/');
-    const section = name === 'kana' ? 'kana' : name === 'shokkenki' ? 'noodle' : name === 'izakaya' ? 'dish' : !name ? 'home' : arg;
+    const section = name === 'kana' || name === 'kanasteps' ? 'kana' : name === 'shokkenki' ? 'noodle' : name === 'izakaya' ? 'dish' : !name ? 'home' : arg;
     const file = pack.files[section] || pack.files.home;
     set['--bgimg'] = [file && `url("themes/${pack.id}/${file}")`, pack.fallback].filter(Boolean).join(', ');
     set['--teal'] = pack.accent;
@@ -267,6 +267,11 @@ function homeView() {
       <nav class="decks">
         ${row(ALL)}
         ${DECKS.map(row).join('')}
+        <a class="deck" href="#/kanasteps">
+          <span class="glyph" lang="ja">い</span>
+          <span class="body"><b>Kana steps</b><small>Learn the kana from zero: one row per level, with pictures${
+            state.kanaLv ? ` · ひ ${Math.min(state.kanaLv.hira, KANA_ROWS)}/${KANA_ROWS} · カ ${Math.min(state.kanaLv.kata, KANA_ROWS)}/${KANA_ROWS}` : ''}</small></span>
+        </a>
         <a class="deck" href="#/kana">
           <span class="glyph" lang="ja">あ</span>
           <span class="body"><b>Kana drill</b><small>Hiragana and katakana speed practice</small></span>
@@ -519,40 +524,173 @@ function menuView(id) {
   };
 }
 
+// ---------- kana, shared by the drill and the steps ----------
+// Each kana knows its row of the table: あ か さ た な は ま や ら わ, then the voiced が ざ だ ば and ぱ.
+const KANA_HIRA = BASE.split(' ').map(p => ({ k: p[0], r: p[0] === 'を' ? 'wo' : p.slice(1) })).filter(x => !'ぢづゔ'.includes(x.k));
+[5, 5, 5, 5, 5, 5, 5, 3, 5, 3, 5, 5, 3, 5, 5].reduce((at, size, row) => {
+  for (let i = 0; i < size; i++) KANA_HIRA[at + i].row = row;
+  return at + size;
+}, 0);
+const KANA_KATA = KANA_HIRA.map(x => ({ ...x, k: toKata(x.k) }));
+const KANA_ROWS = 15;
+// Picture book: a word from the decks that uses the kana, like "A is for apple". Words that start with it, have a
+// photo, or are part-way learned in the flashcards are likelier to be picked. A katakana with no word of its own
+// borrows one from its hiragana twin. The ordering-phrases deck is left out: phrases are too long for this.
+function kanaWord(k) {
+  const pick = ch => {
+    let c = ALL.items.filter(it => it.deck !== 'talk' && it.kana.includes(ch));
+    if (c.some(it => IMAGES[it.id])) c = c.filter(it => IMAGES[it.id]);
+    const bag = c.flatMap(it => {
+      const p = state.p[it.id];
+      return Array((it.kana.startsWith(ch) ? 4 : 1) * (p && p.b < 3 ? 3 : 1)).fill(it);
+    });
+    return bag.length ? { it: bag[Math.floor(Math.random() * bag.length)], ch } : null;
+  };
+  return pick(k) || (toHira(k) !== k ? pick(toHira(k)) : null);
+}
+function kanaPageHTML(q, page) {
+  const { it, ch } = page;
+  const lit = esc(it.kana).split(ch).join(`<mark>${ch}</mark>`);
+  return `
+    <div class="abc">
+      ${picHTML(it)}
+      <div class="abc-for"><b lang="ja">${q.k}</b>${ch !== q.k ? ` = <b lang="ja">${ch}</b>` : ''} <span>${esc(q.r)}</span> ${it.kana.startsWith(ch) ? 'is for' : 'is in'}</div>
+      <div class="abc-word" lang="ja">${lit}${it.jp !== it.kana ? `<small>${esc(it.jp)}</small>` : ''}</div>
+      <div class="abc-en">${state.romaji ? `<i>${esc(it.romaji)}</i> · ` : ''}${esc(it.en)} ${speakBtn(it)}</div>
+    </div>`;
+}
+
+/* Kana steps: the gentle way in. One row of the kana table per level. A new kana starts with two answers to choose
+   from and gains one each time you get it right; three right answers each and the level is passed, which unlocks
+   the next row. Earlier rows keep turning up as review. state.kanaLv holds the levels passed for each script. */
+function kanaStepsView() {
+  const TARGET = 3;
+  if (!state.kanaLv) state.kanaLv = { hira: 0, kata: 0 };
+  let script = state.kanaStepSet || 'hira';
+  const all = () => (script === 'hira' ? KANA_HIRA : KANA_KATA);
+  const row = i => all().filter(x => x.row === i);
+  const rnd = n => Math.floor(Math.random() * n);
+  let phase = 'map', lv = 0, hits = {}, q = null, opts = [], picked = null, page = null, timer = null;
+  const score = () => row(lv).reduce((n, x) => n + hits[x.k], 0);
+  const passed = () => row(lv).every(x => hits[x.k] >= TARGET);
+
+  const next = () => {
+    // Mostly the new row, weighted to the kana still short of the target, with a little review of earlier rows.
+    const bag = row(lv).flatMap(x => Array(hits[x.k] < TARGET ? 4 : 1).fill(x))
+      .concat(shuffle(all().filter(x => x.row < lv)).slice(0, 4));
+    let c;
+    do { c = bag[rnd(bag.length)]; } while (q && c.k === q.k);
+    q = c;
+    const want = c.row === lv ? Math.min(4, 2 + hits[c.k]) : 4;
+    const wrong = [];
+    for (const o of shuffle(all().filter(x => x.row <= lv))) {
+      if (o.r === q.r || wrong.includes(o.r)) continue;
+      wrong.push(o.r);
+      if (wrong.length === want - 1) break;
+    }
+    opts = shuffle([q.r, ...wrong]);
+    picked = null; page = null;
+  };
+  const go = p => { clearTimeout(timer); phase = p; draw(); window.scrollTo(0, 0); };
+  const open = i => { lv = i; hits = {}; row(lv).forEach(x => { hits[x.k] = 0; }); q = null; go('intro'); };
+  const advance = () => {
+    if (!passed()) { next(); draw(); return; }
+    state.kanaLv[script] = Math.max(state.kanaLv[script], lv + 1);
+    save();
+    go('up');
+  };
+
+  const bar = (title, right = '') => topbar('#/kanasteps', title, right).replace('class="back"', 'class="back" data-a="map"');
+  const mapHTML = () => {
+    const done = state.kanaLv[script];
+    return `
+      ${topbar('#/', 'Kana steps', `${Math.min(done, KANA_ROWS)}/${KANA_ROWS}`)}
+      <div class="seg">
+        ${[['hira', 'ひらがな'], ['kata', 'カタカナ']].map(([k, label]) =>
+          `<button data-a="script" data-k="${k}" class="${script === k ? 'on' : ''}" lang="ja">${label}</button>`).join('')}
+      </div>
+      <nav class="decks steps">
+        ${Array.from({ length: KANA_ROWS }, (_, i) => {
+          const r = row(i), st = i < done ? 'done' : i === done ? 'now' : 'locked';
+          return `<button class="deck ${st}" data-a="lv" data-i="${i}" ${st === 'locked' ? 'disabled' : ''}>
+            <span class="glyph" lang="ja">${st === 'done' ? '✓' : r[0].k}</span>
+            <span class="body"><b>Level ${i + 1} · <span lang="ja">${r.map(x => x.k).join(' ')}</span></b>
+              <small>${st === 'done' ? 'Passed. Tap to practise it again' : st === 'now' ? '<em>Next up</em>' : `Pass level ${i} first`}</small></span>
+          </button>`;
+        }).join('')}
+      </nav>
+      ${done < KANA_ROWS ? '<p class="center"><button class="link" data-a="skip">I know some already: unlock every level</button></p>' : ''}`;
+  };
+  const introHTML = () => `
+    ${bar(`Level ${lv + 1}`)}
+    <section class="sk-box">
+      <b>${lv ? 'New this level' : 'Start here'}</b>
+      <div class="step-row">
+        ${row(lv).map(x => `<div class="step-kana">
+            <b lang="ja">${x.k}</b><span>${x.r}</span>
+            ${canSpeak ? `<button class="link" data-a="speak" data-t="${x.k}" aria-label="Hear ${x.r}">🔊</button>` : ''}
+          </div>`).join('')}
+      </div>
+      <small>Get each one right ${TARGET} times to pass. They start with two answers to choose from, then three, then four.</small>
+    </section>
+    <div class="actions"><button class="btn primary" data-a="begin"><b>Start</b></button></div>`;
+  const quizHTML = () => `
+    ${bar(`Level ${lv + 1}`, `${score()}/${TARGET * row(lv).length}`)}
+    ${meter(score(), TARGET * row(lv).length)}
+    <div class="step-dots" lang="ja">${row(lv).map(x => `<span class="${hits[x.k] >= TARGET ? 'full' : ''}">${x.k}<i>${'●'.repeat(hits[x.k])}${'○'.repeat(TARGET - hits[x.k])}</i></span>`).join('')}</div>
+    <section class="card quiz">${page ? kanaPageHTML(q, page) : `<div class="jp xl" lang="ja">${q.k}</div>`}</section>
+    <div class="opts grid">
+      ${opts.map((o, k) => {
+        const cls = picked === null ? '' : o === q.r ? 'right' : k === picked ? 'wrong' : 'dim';
+        return `<button class="btn opt ${cls}" data-a="choose" data-k="${k}">${optLabel(o, cls)}</button>`;
+      }).join('')}
+    </div>
+    ${page ? '<div class="actions"><button class="btn primary" data-a="next"><b>Next</b></button></div>' : ''}`;
+  const upHTML = () => {
+    const done = state.kanaLv[script], more = lv + 1 < KANA_ROWS;
+    return `
+      ${bar('Level passed')}
+      <section class="result">
+        <div class="bigglyph" lang="ja">合格</div>
+        <h2>Gōkaku! Level ${lv + 1} passed.</h2>
+        <p class="step-learned" lang="ja">${row(lv).map(x => x.k).join(' ')}</p>
+        <p>${done >= KANA_ROWS ? `That is every ${script === 'hira' ? 'hiragana' : 'katakana'}. The kana drill mixes them all for speed.` : `${done} of ${KANA_ROWS} levels done.`}</p>
+        ${more ? `<button class="btn primary" data-a="lv" data-i="${lv + 1}"><b>Level ${lv + 2}: <span lang="ja">${row(lv + 1).map(x => x.k).join(' ')}</span></b></button>` : ''}
+        <button class="btn" data-a="map"><b>All levels</b></button>
+      </section>`;
+  };
+
+  return {
+    render: () => ({ map: mapHTML, intro: introHTML, quiz: quizHTML, up: upHTML }[phase]()),
+    on: {
+      map() { go('map'); },
+      script(el) { script = state.kanaStepSet = el.dataset.k; save(); draw(); },
+      lv(el) { open(+el.dataset.i); },
+      skip() { state.kanaLv[script] = KANA_ROWS; save(); draw(); },
+      begin() { next(); go('quiz'); },
+      choose(el) {
+        if (picked !== null) return;
+        picked = +el.dataset.k;
+        const ok = opts[picked] === q.r;
+        if (q.row === lv) hits[q.k] = ok ? Math.min(TARGET, hits[q.k] + 1) : Math.max(0, hits[q.k] - 1);
+        page = kanaWord(q.k);
+        draw();
+        if (!page) timer = setTimeout(advance, ok ? 600 : 1500);
+      },
+      next() { advance(); },
+      speak(el) { speak(el.dataset.t); },
+    },
+    leave() { clearTimeout(timer); },
+  };
+}
+
 function kanaView() {
-  const hira = BASE.split(' ').map(p => ({ k: p[0], r: p[0] === 'を' ? 'wo' : p.slice(1) })).filter(x => !'ぢづゔ'.includes(x.k));
-  const sets = { hira, kata: hira.map(x => ({ k: toKata(x.k), r: x.r })) };
+  const sets = { hira: KANA_HIRA, kata: KANA_KATA };
   sets.both = sets.hira.concat(sets.kata);
   let set = state.kanaSet || 'kata';
   let q, opts, picked, streak = 0, best = 0, timer = null;
   const weak = new Map(); // kana → extra weight after a miss, this session
-  // Picture book: each answer comes with a word from the decks that uses the kana, like "A is for apple".
-  // Words that start with it, have a photo, or are part-way learned in the flashcards are likelier to be picked.
-  // A katakana with no word of its own borrows one from its hiragana twin. The ordering-phrases deck is left out.
   let page = null;
-  const wordFor = k => {
-    const pick = ch => {
-      let c = ALL.items.filter(it => it.deck !== 'talk' && it.kana.includes(ch)); // phrases are too long for a picture book
-      if (c.some(it => IMAGES[it.id])) c = c.filter(it => IMAGES[it.id]);
-      const bag = c.flatMap(it => {
-        const p = state.p[it.id];
-        return Array((it.kana.startsWith(ch) ? 4 : 1) * (p && p.b < 3 ? 3 : 1)).fill(it);
-      });
-      return bag.length ? { it: bag[Math.floor(Math.random() * bag.length)], ch } : null;
-    };
-    return pick(k) || (toHira(k) !== k ? pick(toHira(k)) : null);
-  };
-  const pageHTML = () => {
-    const { it, ch } = page;
-    const lit = esc(it.kana).split(ch).join(`<mark>${ch}</mark>`);
-    return `
-      <div class="abc">
-        ${picHTML(it)}
-        <div class="abc-for"><b lang="ja">${q.k}</b>${ch !== q.k ? ` = <b lang="ja">${ch}</b>` : ''} <span>${esc(q.r)}</span> ${it.kana.startsWith(ch) ? 'is for' : 'is in'}</div>
-        <div class="abc-word" lang="ja">${lit}${it.jp !== it.kana ? `<small>${esc(it.jp)}</small>` : ''}</div>
-        <div class="abc-en">${state.romaji ? `<i>${esc(it.romaji)}</i> · ` : ''}${esc(it.en)} ${speakBtn(it)}</div>
-      </div>`;
-  };
   const next = () => {
     const pool = sets[set];
     const bag = pool.flatMap(x => Array(1 + (weak.get(x.k) || 0)).fill(x));
@@ -577,7 +715,7 @@ function kanaView() {
         ${[['hira', 'ひらがな'], ['kata', 'カタカナ'], ['both', 'Both']].map(([k, label]) =>
           `<button data-a="set" data-k="${k}" class="${set === k ? 'on' : ''}" lang="ja">${label}</button>`).join('')}
       </div>
-      <section class="card quiz">${page ? pageHTML() : `<div class="jp xl" lang="ja">${q.k}</div>`}</section>
+      <section class="card quiz">${page ? kanaPageHTML(q, page) : `<div class="jp xl" lang="ja">${q.k}</div>`}</section>
       <div class="opts grid">
         ${opts.map((o, k) => {
           const cls = picked === null ? '' : o === q.r ? 'right' : k === picked ? 'wrong' : 'dim';
@@ -608,7 +746,7 @@ function kanaView() {
           weak.set(q.k, 3);
         }
         // With the picture book on, the page stays up until Next; without it the drill hurries on by itself.
-        page = state.kanaBook !== false ? wordFor(q.k) : null;
+        page = state.kanaBook !== false ? kanaWord(q.k) : null;
         draw();
         if (!page) timer = setTimeout(() => { next(); draw(); }, ok ? 450 : 1500);
       },
@@ -631,6 +769,7 @@ function route() {
     : name === 'quiz' ? quizView(arg)
     : name === 'menu' ? menuView(arg)
     : name === 'kana' ? kanaView()
+    : name === 'kanasteps' ? kanaStepsView()
     : name === 'shokkenki' ? shokkenkiView()
     : name === 'izakaya' ? izakayaView()
     : homeView();

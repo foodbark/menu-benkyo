@@ -26,6 +26,10 @@ Static files, no build step, no server state. Progress is kept in each browser's
 - **Quiz**: 10 questions, pick the meaning from four choices, with a list of misses at the end.
 - **Read the menu**: the deck laid out as a menu. Orderable items carry a typical price (the `PRICES` table at the
   bottom of `words.js`); general words are listed below them without one. Tap a line to check the reading and meaning.
+- **Kana steps**: the kana from zero, one row of the table per level (あ い う え お, then か き く け こ, and so
+  on through the voiced rows; 15 levels each for hiragana and katakana). A new kana starts with two answers to
+  choose from and gains one each time you get it right; three right answers each passes the level and unlocks the
+  next, while earlier rows keep coming back as review. Every answer shows a picture-book word.
 - **Kana drill**: hiragana and katakana against the clock of your own patience; missed kana come up more often.
   With "Picture book" on, each answer shows a word from the decks that uses the kana, with its photo when there is
   one ("ら is for らーめん"), favouring words you are part-way through learning; turn it off for a pure speed drill.

@@ -255,6 +255,24 @@ body::before {
   .card { min-height: 340px; }
   .card.quiz { min-height: 220px; }
 }
+/* ---- Kana steps ---- */
+.steps { margin-top: 12px; }
+.steps .deck { width: 100%; text-align: left; font: inherit; color: inherit; }
+.steps .deck.locked { opacity: .45; }
+.steps .deck.now { border: 3px solid var(--teal); }
+.steps .deck.done .glyph { background: var(--good); color: var(--good-ink); }
+.step-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(58px, 1fr)); gap: 6px; }
+.step-kana { display: grid; justify-items: center; align-content: start; gap: 0; padding: 8px 2px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); text-align: center; }
+.step-kana b { font-size: 40px; line-height: 1.15; color: var(--teal); }
+.step-kana span { font-size: 17px; font-weight: 700; }
+.step-kana .link { padding: 4px 8px; font-size: 18px; }
+.step-kana small { font-size: 11px; line-height: 1.25; }
+.step-dots { display: flex; justify-content: space-around; margin: 8px 0; font-size: 20px; }
+.step-dots span { display: grid; justify-items: center; color: var(--mute); }
+.step-dots span.full { color: var(--good); font-weight: 700; }
+.step-dots i { font-style: normal; font-size: 9px; letter-spacing: 2px; }
+.step-learned { font-size: 34px; font-weight: 700; color: var(--teal); }
+:root[data-theme] .step-dots { padding: 6px; background: var(--panel); border-radius: 14px; }
 /* ---- Kana drill picture book ---- */
 .abc { display: grid; justify-items: center; gap: 2px; text-align: center; }
 .abc .pic { width: min(100%, 240px); }
@@ -437,11 +455,11 @@ body::before {
 <body>
 <main id="app"></main>
 <noscript>This app needs JavaScript.</noscript>
-<script src="words.js?v=20"></script>
-<script src="images.js?v=20"></script>
-<script src="themes.js?v=20"></script>
-<script src="shokkenki.js?v=20"></script>
-<script src="izakaya.js?v=20"></script>
-<script src="app.js?v=20"></script>
+<script src="words.js?v=21"></script>
+<script src="images.js?v=21"></script>
+<script src="themes.js?v=21"></script>
+<script src="shokkenki.js?v=21"></script>
+<script src="izakaya.js?v=21"></script>
+<script src="app.js?v=21"></script>
 </body>
 </html>
